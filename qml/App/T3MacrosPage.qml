@@ -15,9 +15,18 @@ Item {
     property bool holdMode: false
     property bool loop: false
     property int loopTime: 1000
+    // Edits not saved yet. While set, state changes from the pad (another tab
+    // saving a light, the dongle poll) leave the editor alone.
+    property bool dirty: false
+    property bool loading: false
+    onStepsChanged: if (!loading) dirty = true
+    onHoldModeChanged: if (!loading) dirty = true
+    onLoopChanged: if (!loading) dirty = true
+    onLoopTimeChanged: if (!loading) dirty = true
 
     function clone(o) { return JSON.parse(JSON.stringify(o)) }
     function loadKey(k) {
+        loading = true
         selKey = k
         var m = t3.macros[k]
         steps = m ? clone(m.steps) : []
@@ -26,6 +35,8 @@ Item {
         loopTime = (m && m.loopTime) ? m.loopTime : 1000
         selStep = 0
         syncPicker()
+        loading = false
+        dirty = false
     }
     function syncPicker() {
         if (selStep < steps.length) { stepPicker.kind = steps[selStep].kind; stepPicker.names = steps[selStep].names }
@@ -53,7 +64,7 @@ Item {
     Component.onCompleted: loadKey(selKey)
     Connections {
         target: t3
-        function onStateChanged() { if (!t3.busy && !t3.recording) page.loadKey(page.selKey) }
+        function onStateChanged() { if (!t3.busy && !t3.recording && !page.dirty) page.loadKey(page.selKey) }
         function onRecorded(key, recSteps) {
             if (key !== page.selKey) return
             page.steps = recSteps; page.selStep = 0; page.syncPicker()
@@ -220,12 +231,16 @@ Item {
                     PillButton {
                         label: qsTranslate("UI", "Save to %1").arg(page.selKey); highlight: true
                         enabled: page.steps.length > 0 && !t3.recording
-                        onClicked: Qt.callLater(function () { t3.setMacro(page.selKey, page.steps, page.holdMode, page.loop, page.loopTime) })
+                        statusDot: page.dirty ? Theme.warn : "transparent"
+                        onClicked: Qt.callLater(function () {
+                            page.dirty = false          // the saved macro is read back into the editor
+                            t3.setMacro(page.selKey, page.steps, page.holdMode, page.loop, page.loopTime)
+                        })
                     }
                     PillButton {
                         label: qsTranslate("UI", "Clear %1").arg(page.selKey)
                         enabled: !t3.recording
-                        onClicked: t3.clearMacro(page.selKey)
+                        onClicked: { page.dirty = false; t3.clearMacro(page.selKey) }
                     }
                 }
                 Text {

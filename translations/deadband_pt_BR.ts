@@ -3141,5 +3141,29 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <source>Saving a remap on this button removes its macro.</source>
         <translation>Salvar um mapeamento neste botão apaga a macro dele.</translation>
     </message>
+    <message>
+        <source>The pad kept a different button layout</source>
+        <translation>O controle manteve outro layout de botões</translation>
+    </message>
+    <message>
+        <source>The pad kept a different mapping</source>
+        <translation>O controle manteve outro mapeamento</translation>
+    </message>
+    <message>
+        <source>The pad kept different gyro settings</source>
+        <translation>O controle manteve outras configurações do gyro</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>Ctrl direito</translation>
+    </message>
+    <message>
+        <source>Right Shift</source>
+        <translation>Shift direito</translation>
+    </message>
+    <message>
+        <source>Right Win</source>
+        <translation>Win direito</translation>
+    </message>
 </context>
 </TS>

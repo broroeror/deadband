@@ -13,8 +13,8 @@ T3_INFO = bytes([T3_TYPE, 2, 6, 1, 2, 3, 4, 5, 6, 80, 0])
 class FakePad:
     """os-level hidraw stand-in: answers like a pad and records what it was sent."""
 
-    def __init__(self, device_type, silent=False, info=None):
-        self.silent = silent
+    def __init__(self, device_type, silent=False, info=None, replies=None):
+        self.silent, self.replies = silent, replies or {}
         self.info = bytes([device_type]) + T3_INFO[1:] if info is None else info
         self.sent, self.queue, self.open = [], [], True
 
@@ -22,7 +22,12 @@ class FakePad:
         self.sent.append((pkt[2], pkt[3]))
         if self.silent:
             return
+        cmd = (pkt[2], pkt[3])
+        reply = self.replies.get(cmd)
+        if callable(reply):
+            reply = reply(bytes(pkt[4:pkt[1] + 1]))
         body = self.info if pkt[2:4] == b'\x0a\x01' \
+            else reply if reply is not None \
             else bytes(pkt[4:pkt[1] + 1]) + bytes(20)
         self.queue.append((bytes([6, 3 + len(body), pkt[2], pkt[3]]) + body).ljust(64, b'\0'))
 
@@ -104,6 +109,31 @@ class Tarantulas(unittest.TestCase):
         with p.open_pad(timeout=0.01) as t:
             self.assertEqual(t.path, '/dev/hidraw1')
         self.assertEqual(nova.sent, [p.DEVICE_INFO])
+
+    def test_a_short_reply_is_an_error_not_a_crash(self):
+        cases = {(0x07, 0x02): lambda t: t.get_light_param(),
+                 (0x06, 0x02): lambda t: t.get_vibrate_level(),
+                 (0x09, 0x02): lambda t: t.get_layout(),
+                 (0x04, 0x04): lambda t: t.get_motion(),
+                 (0x04, 0x02): lambda t: t.get_motion(),
+                 (0x05, 0x02): lambda t: t.get_remap('A'),
+                 (0x01, 0x02): lambda t: t.get_macro('L4')}
+        for cmd, call in cases.items():
+            with self.subTest(cmd=cmd):
+                short = (lambda q: q[:2]) if cmd in ((0x05, 0x02), (0x01, 0x02)) else b'\x01'
+                self.pad(replies={cmd: short})
+                with p.open_pad(timeout=0.01) as t, self.assertRaises(p.BadReply):
+                    call(t)
+
+    def test_a_key_mapping_reply_must_be_for_the_key_asked(self):
+        other = p.Tarantula.mapping_body(p.KEYS['B'], p.MAP_JOYSTICK, (p.KEYS['B'],))
+        pad = self.pad(replies={(0x05, 0x02): other})
+        with p.open_pad(timeout=0.01) as t, self.assertRaises(p.BadReply):
+            t.get_key_mapping('A')
+        self.assertEqual(pad.sent.count((0x05, 0x02)), 3)
+        self.pad(replies={(0x05, 0x02): lambda q: p.Tarantula.mapping_body(q[1], p.MAP_JOYSTICK, (q[1],))})
+        with p.open_pad(timeout=0.01) as t:
+            self.assertEqual(t.get_remap('A')['names'], ['A'])
 
     def test_commands_off_the_allowlist_are_refused(self):
         with self.assertRaises(p.ProtocolError):

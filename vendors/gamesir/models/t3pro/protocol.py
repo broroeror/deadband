@@ -218,6 +218,10 @@ class NoReply(ProtocolError):
     """The pad is off or asleep behind the dongle."""
 
 
+class BadReply(ProtocolError):
+    """The pad answered, but not with what was asked for."""
+
+
 def frame(grp, op, payload=b''):
     if (grp, op) not in COMMANDS:
         raise ProtocolError(f'command {grp:02x}/{op:02x} is not on the allowlist')
@@ -299,9 +303,10 @@ class Tarantula:
             except BlockingIOError:
                 return
 
-    def request(self, grp, op, payload=b'', match=b'', retries=2):
+    def request(self, grp, op, payload=b'', match=b'', retries=2, min_len=0):
         """Send one command and return the reply payload (bytes after OP).
-        `match` must prefix the reply payload (e.g. the key id echoed back).
+        `match` must prefix the reply payload (e.g. the key id echoed back), and
+        a get's reply must hold at least `min_len` bytes.
         Anything but device_info is refused until the pad is confirmed."""
         pkt = frame(grp, op, payload)
         if (grp, op) != DEVICE_INFO and not self._confirmed:
@@ -323,6 +328,9 @@ class Tarantula:
                     if body[:len(match)] == match:
                         if self.verbose:
                             print('<<', r[:r[1] + 1].hex(' '))
+                        if len(body) < min_len:
+                            raise BadReply(f'{COMMANDS[(grp, op)]}: {len(body)}-byte reply, '
+                                           f'expected at least {min_len}')
                         return bytes(body)
         if (grp, op) in WRITES:
             return None              # most sets are fire-and-forget
@@ -350,27 +358,33 @@ class Tarantula:
                 'battery': b[9] if len(b) > 9 and b[9] <= 100 else None}
 
     def get_key_mapping(self, key, page=0):
+        """The 16-byte mapping body; byte 6 echoes the key, and a reply for any
+        other key (say, one another program asked for) is not taken."""
         k = KEYS[key] if isinstance(key, str) else key
-        return self.request(0x05, 0x02, bytes([page, k]))
+        for _ in range(3):
+            body = self.request(0x05, 0x02, bytes([page, k]), min_len=16)
+            if body[6] == k:
+                return body
+        raise BadReply(f'get_key_mapping: the replies were for key {body[6]}, not {k}')
 
     def get_macro_step(self, key, index):
         k = KEYS[key] if isinstance(key, str) else key
-        return self.request(0x01, 0x02, bytes([k, index]), match=bytes([k]))
+        return self.request(0x01, 0x02, bytes([k, index]), match=bytes([k, index]), min_len=16)
 
     def get_light_param(self):
-        b = self.request(0x07, 0x02)
+        b = self.request(0x07, 0x02, min_len=3)
         return {'brightness': b[0], 'speed': b[1], 'mode': b[2]}
 
     def get_light_color(self, zone):
-        b = self.request(0x07, 0x04, bytes([zone]), match=bytes([zone]))
+        b = self.request(0x07, 0x04, bytes([zone]), match=bytes([zone]), min_len=4)
         leds = [tuple(b[1 + 3 * i:4 + 3 * i]) for i in range((len(b) - 1) // 3)]
         return leds
 
     def get_dpad_param(self):
-        return self.request(0x09, 0x02)
+        return self.request(0x09, 0x02, min_len=3)
 
     def get_motion_mapping(self):
-        return self.request(0x04, 0x04)
+        return self.request(0x04, 0x04, min_len=len(self.MOTION_FIELDS))
 
     def get_motion_curve(self, kind=0):
         return self.request(0x04, 0x02, bytes([kind]) if kind else b'')
@@ -451,8 +465,8 @@ class Tarantula:
         self.set_key_mapping_raw(self.mapping_body(k, mtype, codes, toggle, turbo))
 
     def get_remap(self, key):
-        m = self.parse_mapping(self.get_key_mapping(key))
-        raw = bytes(self.get_key_mapping(key) + bytes(16))
+        raw = self.get_key_mapping(key)
+        m = self.parse_mapping(raw)
         n = min(raw[11], 4)
         kind, names = decode_output(m['type'], list(raw[12:12 + n]) if m['type'] == MAP_JOYSTICK
                                     else list(raw[12:16]))
@@ -527,9 +541,9 @@ class Tarantula:
         kind: 0 aim, 1 tilt. axes: 0 yaw, 1 roll, 2 combined.
         activation: 0 off, 1 toggle (on/off per press), 2 while the button is held,
         3 always. 1 and 2 were checked on the pad."""
-        m = self.get_motion_mapping() + bytes(11)
+        m = self.get_motion_mapping()
         out = dict(zip(self.MOTION_FIELDS, m[:11]))
-        c = self.request(0x04, 0x02) + bytes(19)
+        c = self.request(0x04, 0x02, min_len=19)
         p = c[7:17]
         out.update({'ratio': c[6], 'deadzone': p[0], 'anti_deadzone': p[1],
                     'curve': [p[2], p[3], p[4], p[5], p[6], p[7]],
@@ -548,6 +562,7 @@ class Tarantula:
         # curve first, then mapping
         self.request(0x04, 0x01, bytes(raw))
         self.request(0x04, 0x03, mapping)
+        return mapping, bytes(raw)
 
     # ---- d-pad / face-button layout ----------------------------------------
     def get_layout(self):
@@ -565,7 +580,7 @@ class Tarantula:
         self.request(0x0A, 0x02, bytes([mode]))
 
     def get_vibrate_level(self):
-        b = self.request(0x06, 0x02)
+        b = self.request(0x06, 0x02, min_len=2)
         return b[0], b[1]
 
     def set_vibrate_level(self, left, right):

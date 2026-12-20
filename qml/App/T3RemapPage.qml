@@ -13,15 +13,25 @@ Item {
     property var names: []
     property bool toggle: false
     property int turbo: 0
+    // Edits not saved yet: state changes from the pad leave the editor alone.
+    property bool dirty: false
+    property bool loading: false
+    onKindChanged: if (!loading) dirty = true
+    onNamesChanged: if (!loading) dirty = true
+    onToggleChanged: if (!loading) dirty = true
+    onTurboChanged: if (!loading) dirty = true
 
     function load(k) {
         sel = k
         var r = t3.remaps[k]
-        if (!r) return
+        if (!r) { dirty = false; return }
+        loading = true
         kind = r.vacant ? "pad" : (r.kind === "none" ? "pad" : r.kind)
         names = r.vacant ? [] : r.names.slice()
         toggle = r.toggle; turbo = r.turbo
         picker.kind = kind; picker.names = names
+        loading = false
+        dirty = false
     }
     function isCustom(k) {
         var r = t3.remaps[k]
@@ -45,7 +55,7 @@ Item {
         return txt + (r.turbo ? "  · turbo " + r.turbo + " Hz" : "") + (r.toggle ? "  · " + qsTranslate("UI", "toggle") : "")
     }
     Component.onCompleted: load(sel)
-    Connections { target: t3; function onStateChanged() { if (!t3.busy) page.load(page.sel) } }
+    Connections { target: t3; function onStateChanged() { if (!t3.busy && !page.dirty) page.load(page.sel) } }
 
     Text {
         visible: !t3.present
@@ -127,11 +137,12 @@ Item {
                     spacing: 8
                     PillButton {
                         label: qsTranslate("UI", "Save"); highlight: true
-                        onClicked: t3.setRemap(page.sel, page.kind, page.names, page.toggle, page.turbo)
+                        statusDot: page.dirty ? Theme.warn : "transparent"
+                        onClicked: { page.dirty = false; t3.setRemap(page.sel, page.kind, page.names, page.toggle, page.turbo) }
                     }
                     PillButton {
                         label: qsTranslate("UI", "Remove remap")
-                        onClicked: t3.resetRemap(page.sel)
+                        onClicked: { page.dirty = false; t3.resetRemap(page.sel) }
                     }
                 }
                 Text {

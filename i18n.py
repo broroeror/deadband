@@ -76,6 +76,9 @@ _BRIDGE_LABELS = (
     QT_TRANSLATE_NOOP('UI', 'The pad kept different light settings'),
     QT_TRANSLATE_NOOP('UI', 'The pad stored a different colour'),
     QT_TRANSLATE_NOOP('UI', 'The pad kept a different vibration level'),
+    QT_TRANSLATE_NOOP('UI', 'The pad kept a different button layout'),
+    QT_TRANSLATE_NOOP('UI', 'The pad kept a different mapping'),
+    QT_TRANSLATE_NOOP('UI', 'The pad kept different gyro settings'),
     QT_TRANSLATE_NOOP('UI', 'Macro read back with a different number of steps'),
 )
 

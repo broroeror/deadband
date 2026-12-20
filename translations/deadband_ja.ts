@@ -3141,5 +3141,29 @@ Deadband will retry when you choose Configure controller.</source>
         <source>Saving a remap on this button removes its macro.</source>
         <translation>Saving a remap on this button removes its macro.</translation>
     </message>
+    <message>
+        <source>The pad kept a different button layout</source>
+        <translation>The pad kept a different button layout</translation>
+    </message>
+    <message>
+        <source>The pad kept a different mapping</source>
+        <translation>The pad kept a different mapping</translation>
+    </message>
+    <message>
+        <source>The pad kept different gyro settings</source>
+        <translation>The pad kept different gyro settings</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>Right Ctrl</translation>
+    </message>
+    <message>
+        <source>Right Shift</source>
+        <translation>Right Shift</translation>
+    </message>
+    <message>
+        <source>Right Win</source>
+        <translation>Right Win</translation>
+    </message>
 </context>
 </TS>

@@ -19,8 +19,9 @@ Column {
                                  : kind === "mouse" ? t3.mouseOutputs
                                  : kind === "media" ? t3.mediaKeys : t3.padTargets
     readonly property var labels: ({
-        "LCTRL": "Ctrl", "LSHIFT": "Shift", "LALT": "Alt", "LWIN": "Win", "RCTRL": "Ctrl Dir.",
-        "RSHIFT": "Shift Dir.", "RALT": "AltGr", "RWIN": "Win Dir.",
+        "LCTRL": "Ctrl", "LSHIFT": "Shift", "LALT": "Alt", "LWIN": "Win",
+        "RCTRL": qsTranslate("UI", "Right Ctrl"), "RSHIFT": qsTranslate("UI", "Right Shift"),
+        "RALT": "AltGr", "RWIN": qsTranslate("UI", "Right Win"),
         "LEFT_m": qsTranslate("UI", "Left click"), "RIGHT_m": qsTranslate("UI", "Right click"),
         "MIDDLE": qsTranslate("UI", "Middle click"), "BACK": qsTranslate("UI", "Back"),
         "FORWARD": qsTranslate("UI", "Forward"), "WHEEL_UP": qsTranslate("UI", "Wheel up"),

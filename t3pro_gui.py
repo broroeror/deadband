@@ -41,6 +41,19 @@ def _hex(h, s, v):
     return '#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255))
 
 
+def remap_matches(key, kind, names, toggle, turbo, got):
+    """Whether a mapping read back is the one written: compared as the pad
+    stores it, so the order the keys were picked in doesn't matter."""
+    if kind == 'pad' and not names:
+        names = [key]
+    try:
+        if p.encode_output(kind, names) != p.encode_output(got['kind'], got['names']):
+            return False
+    except p.ProtocolError:
+        return False
+    return bool(got['toggle']) == bool(toggle) and got['turbo'] == (int(turbo) if turbo and turbo > 1 else 0)
+
+
 CHORD_EDGE_MS = 80
 
 
@@ -128,6 +141,8 @@ class T3ProBridge(QObject):
                 result.update(error=str(e), other_model=True)
             except (p.ProtocolError, OSError) as e:
                 result['error'] = str(e)
+            except Exception as e:              # a bug must not end the worker for good
+                result['error'] = f'{type(e).__name__}: {e}'
             self._done.emit(result)
 
     def _submit(self, fn, ok_msg='', identify=False):
@@ -411,7 +426,11 @@ class T3ProBridge(QObject):
             t.set_layout(layout)
             t.save()
             time.sleep(0.15)
-            return {'state': {'layout': t.get_layout()}}
+            got = t.get_layout()
+            r = {'state': {'layout': got}}
+            if got != (2 if layout == 2 else 1):
+                r['mismatch'] = tr('The pad kept a different button layout')
+            return r
         self._layout = layout
         self.stateChanged.emit()
         self._submit(job, 'Button layout saved')
@@ -475,7 +494,10 @@ class T3ProBridge(QObject):
             st = {'remaps': {key: got}}
             if key in p.MACRO_KEYS:
                 st['macros'] = {key: self._read_macro(t, key, got)}
-            return {'state': st}
+            r = {'state': st}
+            if not remap_matches(key, kind, names, toggle, turbo, got):
+                r['mismatch'] = tr('The pad kept a different mapping')
+            return r
         self._submit(job, 'Button saved')
 
     @Slot(str)
@@ -490,10 +512,14 @@ class T3ProBridge(QObject):
         def job(t):
             cur = t.get_motion()
             cur.update({k: v for k, v in want.items() if k in cur and k != '_curve_raw'})
-            t.set_motion(cur)
+            mapping, curve = t.set_motion(cur)
             t.save()
             time.sleep(0.15)
-            return {'state': {'motion': {k: v for k, v in t.get_motion().items() if k != '_curve_raw'}}}
+            got = t.get_motion()
+            r = {'state': {'motion': {k: v for k, v in got.items() if k != '_curve_raw'}}}
+            if t.get_motion_mapping()[:len(mapping)] != mapping or got['_curve_raw'][:len(curve)] != curve:
+                r['mismatch'] = tr('The pad kept different gyro settings')
+            return r
         self._motion = want
         self.stateChanged.emit()
         self._submit(job, 'Gyro settings saved')
