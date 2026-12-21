@@ -128,6 +128,7 @@ def _udev_pid_gaps():
     try:
         from vendors.gamesir.models.g7pro import protocol as g7
         from vendors.gamesir.models.kaleid import protocol as kal
+        from vendors.gamesir.models.t4k import protocol as t4k
     except Exception:
         return []
     try:
@@ -137,6 +138,7 @@ def _udev_pid_gaps():
     needed = [(pid, g7.edition_name(pid) or 'transition')
               for pid in g7.CONFIG_PIDS + g7.TRANSITION_PIDS]
     needed += [(pid, 'Kaleid') for pid in kal.CONFIG_PIDS]
+    needed += [(pid, 'T4 Kaleid') for pid in t4k.TRANSITION_PIDS]
     return [f'3537:{pid:04x} ({name}) has no udev rule'
             for pid, name in needed if f'"{pid:04x}"' not in rules]
 
@@ -175,11 +177,12 @@ def _doctor_identity_gaps():
         from vendors.gamesir.models.g7pro import protocol as g7
         from vendors.gamesir.models.kaleid import protocol as kal
         from vendors.gamesir.models.supernova import protocol as sn
+        from vendors.gamesir.models.t4k import protocol as t4k
     except Exception:
         return []
     known = set(g7.CONFIG_PIDS) | set(g7.TRANSITION_PIDS) | set(g7.UNCONFIRMED_PIDS) \
         | set(g7.LOCKED_PIDS) \
-        | {g7.PID_NATIVE} | set(kal.ALL_PIDS) | set(sn.ALL_PIDS)
+        | {g7.PID_NATIVE} | set(kal.ALL_PIDS) | set(sn.ALL_PIDS) | set(t4k.ALL_PIDS)
     return [f'3537:{pid:04x} is invisible to the diagnostics'
             for pid in sorted(known) if pid not in doctor.USB_IDENTITIES]
 

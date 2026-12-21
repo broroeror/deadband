@@ -34,9 +34,11 @@ from vendors.gamesir import known_ids
 from vendors.gamesir.models.g7se import input as g7se_input
 from vendors.gamesir.models.nova2lite import protocol as nova2lite
 from vendors.gamesir.models.supernova import protocol as supernova
+from vendors.gamesir.models.t4k import protocol as t4k
 
 
 _active_usb_handle = None
+_active_t4k_device = None
 _g7_transition_last = {}
 # ⚠ DO NOT REDUCE. Upstream g7ctl calls this HANDSHAKE_MIN_INTERVAL and documents
 # what it prevents: "Rapid re-enumeration is what wedges this firmware's read
@@ -52,7 +54,7 @@ _G7_TRANSITION_TIMEOUT = 10.0
 
 def release_controller():
     """Best-effort synchronous release used by the GUI shutdown hook."""
-    global _active_usb_handle
+    global _active_usb_handle, _active_t4k_device
     state['config_wanted'] = False
     g7handoff.drop_lock()
     handle = _active_usb_handle
@@ -62,6 +64,14 @@ def release_controller():
         except Exception:
             pass
         _active_usb_handle = None
+    t4k_dev = _active_t4k_device
+    if t4k_dev is not None:
+        try:
+            from gs_common import pad
+            t4k_dev.write(pad(*t4k.EXIT_CONFIG_PACKET))
+        except Exception:
+            pass
+        _active_t4k_device = None
 
 
 def _is_wired(prof, pid, bcd):
@@ -131,7 +141,7 @@ def _probe_live(ctrl, prof=None):
     # The G7 family speaks GIP over evdev and NEVER emits the 0x12 vendor stream,
     # so the probe can't see it and would brand a perfectly live pad an empty
     # dongle. We have no empty-vs-live signal for those — assume live.
-    if prof is not None and prof.input_style in ('evdev', 'g7_usb', 'gip_usb'):
+    if prof is not None and prof.input_style in ('evdev', 'g7_usb', 'gip_usb', 't4k_0x01'):
         return True
     if prof is profiles.NOVA_2_LITE and ctrl['pid'] in nova2lite.WIRED_PIDS:
         return True
@@ -195,7 +205,7 @@ def _pick_selected(controllers):
                  not in (None, profiles.G7_NATIVE, profiles.G7_PRO_OTHER,
                          profiles.G7_PRO_LOCKED, profiles.G7_SE,
                          profiles.G7_SE_OTHER, profiles.G7_8K_HID,
-                         profiles.SUPER_NOVA_OTHER)),
+                         profiles.SUPER_NOVA_OTHER, profiles.T4K_OTHER)),
                 (live or controllers)[0])
 
 
@@ -414,7 +424,7 @@ def read_controller():
 
         # These configure over raw USB located through sysfs (usb_transport),
         # which macOS doesn't have, so they can't be opened that way there yet.
-        if (prof in (profiles.G7_PRO, profiles.KALEID, profiles.G7_SE)
+        if (prof in (profiles.G7_PRO, profiles.KALEID, profiles.G7_SE, profiles.T4K)
                 and not sys.platform.startswith('linux')):
             state['connected'] = True
             state['mode_ok'] = False
@@ -454,6 +464,43 @@ def read_controller():
                 continue
             state['connected'] = False
             state['mode_ok'] = False
+            time.sleep(0.3)
+            continue
+
+        if prof is profiles.T4K:
+            state['connected'] = True
+            if state.get('config_wanted', True):
+                if sel['pid'] == t4k.PID_XINPUT:
+                    sel_cfg = transition_t4k_identity(sel)
+                    if sel_cfg is not None and state.get('config_wanted', True) and not state.get('demo'):
+                        read_session_t4k(sel_cfg)
+                else:
+                    read_session_t4k(sel)
+            else:
+                if sel['pid'] == t4k.PID_CONFIG:
+                    state['config_status'] = 'Releasing controller to games…'
+                    state['config_phase'] = 'releasing'
+                    t4k.exit_config_nodes(sel['nodes'])
+                    time.sleep(0.7)
+                else:
+                    state['config_status'] = 'Released to games'
+                    state['config_phase'] = 'released'
+                    read_session_evdev(sel['id'])
+            if state.get('demo'):
+                continue
+            state['connected'] = False
+            state['mode_ok'] = False
+            time.sleep(0.3)
+            continue
+
+        if prof is profiles.T4K_OTHER:
+            state['connected'] = True
+            state['mode_ok'] = False
+            state['config_status'] = ('T4 Kaleid in Android/HID mode: switch back to '
+                                      'PC/XInput mode for configuration; input works.')
+            state['config_phase'] = 'failed'
+            read_session_evdev(sel['id'], force_wrong_mode=True)
+            state['connected'] = False
             time.sleep(0.3)
             continue
 
@@ -836,7 +883,7 @@ def read_session_evdev(driving_id, force_wrong_mode=False):
         while True:
             if state.get('demo'):                       # demo mode took over
                 break
-            if profiles.active().transport == 'usb_vendor' and state.get('config_wanted'):
+            if profiles.active().transport in ('usb_vendor', 't4k_claim') and state.get('config_wanted'):
                 break
             now = time.time()
             if now - last_scan > 1.0:
@@ -979,6 +1026,220 @@ def transition_g7_identity(ctrl):
     state['config_phase'] = 'failed'
     state['config_wanted'] = False
     return False
+
+
+def transition_t4k_identity(ctrl):
+    """Send the 'T4KAPP' knock on 3537:1004 (ff/5d/01) to switch into 3537:9129.
+    Returns the enumerated 3537:9129 controller entry, or None on failure/cancel."""
+    global _active_usb_handle
+    usbmeta = ctrl.get('usb') or {}
+    handle = None
+    state['config_status'] = 'Switching T4 Kaleid to configuration mode…'
+    state['config_phase'] = 'claiming'
+    try:
+        handle = t4k.open_transition_device(
+            usbmeta['bus'], usbmeta['address'], usbmeta['sysfs'])
+        _active_usb_handle = handle
+        state['config_claimed'] = True
+        state['access'] = 'ok'
+        t4k.send_handshake(handle, hold=0.0)
+        # Hold interface 0 claimed until 1004 drops off sysfs (so xpad cannot
+        # reattach mid-switch), capped at 1.2s.
+        hold_until = time.monotonic() + 1.2
+        sysfs_path = usbmeta.get('sysfs') or ''
+        while time.monotonic() < hold_until:
+            if not state.get('config_wanted', True) or state.get('demo'):
+                break
+            if sysfs_path and not os.path.exists(sysfs_path):
+                break
+            time.sleep(0.05)
+    except Exception as exc:
+        state['config_status'] = 'T4 Kaleid transition failed: ' + str(exc)
+        state['config_phase'] = 'failed'
+        state['access'] = ('no-access' if getattr(exc, 'errno', None)
+                           in (errno.EACCES, errno.EPERM) else None)
+        state['config_wanted'] = False
+        return None
+    finally:
+        if handle is not None:
+            try:
+                handle.close()
+            except Exception:
+                pass
+        if _active_usb_handle is handle:
+            _active_usb_handle = None
+        state['config_claimed'] = False
+
+    state['config_status'] = 'Waiting for T4 Kaleid config device…'
+    state['config_phase'] = 'claiming'
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline:
+        if not state.get('config_wanted', True) or state.get('demo'):
+            return None
+        devices = _rescan()
+        current = next((item for item in devices if item['id'] == ctrl['id']), None)
+        if current is not None and current['pid'] == t4k.PID_CONFIG and current.get('nodes'):
+            node = t4k.pick_config_node(current['nodes'])
+            if node and os.access(node, os.R_OK | os.W_OK):
+                state['config_status'] = 'Connecting T4 Kaleid configuration…'
+                state['config_phase'] = 'claiming'
+                return current
+        time.sleep(0.05)
+    state['config_status'] = 'Timed out waiting for T4 Kaleid config mode (3537:9129)'
+    state['config_phase'] = 'failed'
+    state['config_wanted'] = False
+    return None
+
+
+def _handle_t4k_report(report, ctrl_id):
+    """Process one HID report from T4K 3537:9129. Returns True if input updated."""
+    if not report:
+        return False
+    if report[0] == 0x01:
+        parsed = t4k.parse_input(report)
+        if parsed:
+            state['mode_ok'] = True
+            state.update(parsed)
+            button_capture.record(ctrl_id)
+            return True
+        return False
+    if len(report) >= 5 and report[0] == 0x10 and report[3] == t4k.VENDOR_CHANNEL:
+        cmd = report[4]
+        if cmd == 0x05 and len(report) >= 9:
+            bank = report[5]
+            addr = (report[6] << 8) | report[7]
+            ln = report[8]
+            data = list(report[9:9 + ln])
+            control.store_reg_result(bank, addr, data)
+            if bank == t4k.LIGHT_BANK and addr == t4k.LIGHT_SELECTORS[0] and data:
+                state['led_slot'] = data[0]
+        elif cmd == 0x06:
+            control.note_t4k_write_ack()
+        elif cmd == 0x08 and len(report) >= 7:
+            fw = t4k.firmware_from_payload(report[5:])
+            if fw:
+                state['firmware'] = fw
+        elif cmd == 0x0B and len(report) >= 9:
+            # On-pad hardware combo changed a Bank 1 region (e.g. M+A @ 0x0038)
+            addr = (report[6] << 8) | report[7]
+            ln = max(1, report[8])
+            control.request_regs([(t4k.BANK, addr, min(ln, t4k.READ_CHUNK))])
+    return False
+
+
+def read_session_t4k(ctrl):
+    """Own a T4 Kaleid in 3537:9129 over its interface-3 /dev/hidrawN node."""
+    global _active_t4k_device
+    from gs_common import pad
+    devnode = t4k.pick_config_node(ctrl.get('nodes'))
+    if not devnode:
+        state['config_claimed'] = False
+        state['config_status'] = 'T4 Kaleid config interface has no hidraw node'
+        state['config_phase'] = 'failed'
+        state['mode_ok'] = False
+        state['config_wanted'] = False
+        return
+    device = None
+    last_exc = None
+    for _ in range(10):
+        try:
+            cand = hid.device()
+            cand.open_path(devnode.encode())
+            cand.set_nonblocking(True)
+            device = cand
+            break
+        except Exception as exc:
+            last_exc = exc
+            time.sleep(0.05)
+    if device is None:
+        state['config_claimed'] = False
+        try:
+            from doctor import classify_open_failure
+            state['access'] = classify_open_failure(devnode)
+        except Exception:
+            state['access'] = None
+        state['config_status'] = f'Could not open {devnode} for T4 Kaleid configuration'
+        state['config_phase'] = 'failed'
+        state['mode_ok'] = False
+        state['config_wanted'] = False
+        return
+
+    _active_t4k_device = device
+    control.set_device(device)
+    state['driving'] = ctrl['id']
+    state['config_claimed'] = True
+    state['access'] = 'ok'
+    state['mode_ok'] = True
+    state['profile'] = 1
+    state['profile_seq'] = state.get('profile_seq', 0) + 1
+    state['edit_profile'] = 1
+    state['config_status'] = 'Configuring · controller unavailable to games'
+    state['config_phase'] = 'claimed'
+    session_error = False
+    last_heartbeat = 0.0
+    last_scan = time.monotonic()
+    try:
+        control.send_cmd(*t4k.HEARTBEAT_PACKET, probe=True, padded=True)
+        last_heartbeat = time.monotonic()
+        control.send_cmd(*t4k.FIRMWARE_QUERY_PACKET, probe=True, padded=True)
+        control.request_regs([(t4k.LIGHT_BANK, t4k.LIGHT_SELECTORS[0], 1)])
+        while state.get('config_wanted', True) and not state.get('demo') and not sys.is_finalizing():
+            control.pump_reads()
+            now = time.monotonic()
+            if now - last_heartbeat >= t4k.HEARTBEAT_INTERVAL:
+                control.send_cmd(*t4k.HEARTBEAT_PACKET, probe=True, padded=True)
+                last_heartbeat = now
+            if now - last_scan >= 1.0:
+                last_scan = now
+                ids = [c['id'] for c in _rescan()]
+                if ctrl['id'] not in ids or state.get('selected') not in (None, ctrl['id']):
+                    break
+            report = device.read(t4k.REPORT_SIZE, timeout_ms=50)
+            if state.get('demo') or sys.is_finalizing():
+                break
+            if report:
+                _handle_t4k_report(report, ctrl['id'])
+                # Drain buffered high-rate 0x02 IMU / 0x01 input reports so
+                # register read replies (0x10 0x3c) never queue behind them.
+                for _ in range(256):
+                    nxt = device.read(t4k.REPORT_SIZE, timeout_ms=0)
+                    if not nxt:
+                        break
+                    _handle_t4k_report(nxt, ctrl['id'])
+    except Exception as exc:
+        session_error = True
+        state['config_wanted'] = False
+        state['config_status'] = 'T4 Kaleid session ended: ' + str(exc)
+        state['config_phase'] = 'failed'
+    finally:
+        control.clear_device()
+        exited = False
+        if not state.get('config_wanted', True) and not state.get('demo'):
+            try:
+                device.write(pad(*t4k.EXIT_CONFIG_PACKET))
+                exited = True
+            except Exception:
+                pass
+        if _active_t4k_device is device:
+            _active_t4k_device = None
+        try:
+            device.close()
+        except Exception:
+            pass
+        state['driving'] = None
+        state['config_claimed'] = False
+        state['led_slot'] = None
+        if exited and not session_error and not sys.is_finalizing():
+            state['config_status'] = 'Releasing controller to games…'
+            state['config_phase'] = 'releasing'
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                cur = next((c for c in _rescan() if c['id'] == ctrl['id']), None)
+                if cur is not None and cur['pid'] == t4k.PID_XINPUT:
+                    break
+                time.sleep(0.1)
+            state['config_status'] = 'Released to games'
+            state['config_phase'] = 'released'
 
 
 def read_session_seusb(ctrl):

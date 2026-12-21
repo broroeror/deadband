@@ -198,11 +198,18 @@ Item {
     }
 
     // ============================ light zones ============================
-    // Curved grip light bar (left, or mirrored to the right grip).
-    component GripLight: Shape {
-        id: grip
+    // Curved grip light bar (full bar for Cyclone/Kaleid, or upper/lower halves
+    // via De Casteljau split at t=0.5 for T4 Kaleid's 4-zone split strips).
+    component GripSegment: Shape {
+        id: seg
         property color col: "#000000"
         property bool mirror: false
+        property real x0: 0.19
+        property real y0: 0.33
+        property real cx: 0.06
+        property real cy: 0.58
+        property real x1: 0.17
+        property real y1: 0.83
         readonly property bool lit: root.isLit(col)
         anchors.fill: parent
         antialiasing: true
@@ -210,36 +217,47 @@ Item {
         function fy(ny) { return ny * root.height }
         // soft bloom underneath
         ShapePath {
-            strokeColor: grip.lit ? Qt.rgba(grip.col.r, grip.col.g, grip.col.b, 0.28)
-                                  : "transparent"
+            strokeColor: seg.lit ? Qt.rgba(seg.col.r, seg.col.g, seg.col.b, 0.28)
+                                 : "transparent"
             strokeWidth: root.width * 0.06
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
-            startX: grip.fx(0.19); startY: grip.fy(0.33)
-            PathQuad { x: grip.fx(0.17); y: grip.fy(0.83)
-                       controlX: grip.fx(0.06); controlY: grip.fy(0.58) }
+            startX: seg.fx(seg.x0); startY: seg.fy(seg.y0)
+            PathQuad { x: seg.fx(seg.x1); y: seg.fy(seg.y1)
+                       controlX: seg.fx(seg.cx); controlY: seg.fy(seg.cy) }
         }
         // bright core
         ShapePath {
-            strokeColor: grip.lit ? grip.col : "#33373F"
+            strokeColor: seg.lit ? seg.col : "#33373F"
             strokeWidth: root.width * 0.022
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
-            startX: grip.fx(0.19); startY: grip.fy(0.33)
-            PathQuad { x: grip.fx(0.17); y: grip.fy(0.83)
-                       controlX: grip.fx(0.06); controlY: grip.fy(0.58) }
+            startX: seg.fx(seg.x0); startY: seg.fy(seg.y0)
+            PathQuad { x: seg.fx(seg.x1); y: seg.fy(seg.y1)
+                       controlX: seg.fx(seg.cx); controlY: seg.fy(seg.cy) }
         }
     }
     // Grip light bars + the separate profile-LED dot are the Cyclone's addressable
     // RGB; models without it (e.g. the 8K, whose only indicator is the home ring)
-    // shouldn't show them.
+    // shouldn't show them. T4 Kaleid splits each grip bar into Upper + Lower.
     readonly property bool hasZoneRGB: bridge.lightingStyle === "cyclone_keyframe"
-    GripLight { col: root.zone(0); mirror: false; visible: root.hasZoneRGB }   // Left grip
-    GripLight { col: root.zone(1); mirror: true;  visible: root.hasZoneRGB }   // Right grip
+    readonly property bool splitGripRGB: hasZoneRGB && bridge.lightNames.length === 4
+                                         && bridge.lightNames[0] === "Left upper"
+    GripSegment { col: root.zone(0); mirror: false; visible: root.hasZoneRGB && !root.splitGripRGB }
+    GripSegment { col: root.zone(1); mirror: true;  visible: root.hasZoneRGB && !root.splitGripRGB }
+
+    GripSegment { col: root.zone(0); mirror: false; visible: root.splitGripRGB
+                  x0: 0.19; y0: 0.33; cx: 0.125; cy: 0.455; x1: 0.120; y1: 0.580 }
+    GripSegment { col: root.zone(1); mirror: false; visible: root.splitGripRGB
+                  x0: 0.120; y0: 0.580; cx: 0.115; cy: 0.705; x1: 0.17; y1: 0.83 }
+    GripSegment { col: root.zone(2); mirror: true;  visible: root.splitGripRGB
+                  x0: 0.19; y0: 0.33; cx: 0.125; cy: 0.455; x1: 0.120; y1: 0.580 }
+    GripSegment { col: root.zone(3); mirror: true;  visible: root.splitGripRGB
+                  x0: 0.120; y0: 0.580; cx: 0.115; cy: 0.705; x1: 0.17; y1: 0.83 }
 
     // Profile LED (small dot, low-centre) — Cyclone only
     Item {
-        visible: root.hasZoneRGB
+        visible: root.hasZoneRGB && !root.splitGripRGB
         property color col: root.zone(2)
         property bool lit: root.isLit(col)
         x: root.width * root.at("LED")[0] - width / 2
@@ -260,7 +278,7 @@ Item {
     // Home: glowing ring around the guide button (top-centre) -- Cyclone drawing
     Item {
         visible: !root.isTar
-        property color col: root.zone(3)
+        property color col: root.splitGripRGB ? "#000000" : root.zone(3)
         property bool lit: root.isLit(col)
         x: root.width * root.at("Home")[0] - width / 2
         y: root.height * root.at("Home")[1] - height / 2

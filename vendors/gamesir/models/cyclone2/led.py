@@ -43,6 +43,32 @@ SLEEP_TIMEOUT = 0x0273    # minutes of inactivity before sleep; 0 = never
 SLEEP_OPTIONS = [('Off', 0x00), ('1 min', 0x01), ('5 min', 0x05),
                  ('10 min', 0x0a), ('20 min', 0x14)]   # the app's choices
 
+
+def led_bank():
+    """Register bank holding keyframe lighting for the active model."""
+    return getattr(profiles.active(), 'lighting_bank', LED_BANK)
+
+
+def selector_addrs():
+    """Address(es) holding the active lighting slot selector."""
+    return getattr(profiles.active(), 'lighting_selector_addrs', (0x0000,))
+
+
+def records_start():
+    """Start address of slot 0's 124-byte lighting record."""
+    return getattr(profiles.active(), 'lighting_records_start', 0x0001)
+
+
+def num_slots():
+    """Number of keyframe lighting slots on the active model."""
+    return getattr(profiles.active(), 'lighting_slots', 5)
+
+
+def power_addrs():
+    """(audio_reactive, pickup_wake, sleep_timeout) addresses for the active model."""
+    return getattr(profiles.active(), 'lighting_power_addrs',
+                   (AUDIO_REACTIVE, PICKUP_WAKE, SLEEP_TIMEOUT))
+
 # Individually-addressable lights: (name, default colour, the render-frame
 # positions it drives). The Cyclone's own map, confirmed via gamesir_led_map.py --
 # one position per light, and frame position 2 has no visible LED. Another model
@@ -232,7 +258,9 @@ def match_pattern(record):
 
 def select_slot(n):
     """Make lighting slot n the active one (so Apply edits it / it's displayed)."""
-    write_reg(LED_BANK, 0x0000, [n])
+    bank = led_bank()
+    for addr in selector_addrs():
+        write_reg(bank, addr, [n])
 
 
 # Lighting playback toggle. The official app's keyframe play/pause button sends
@@ -248,7 +276,10 @@ def set_playback(playing, frame=1):
     """Resume (playing=True) or pause (False) the lighting animation. `frame` is
     the 1-based keyframe the device freezes on when paused (and resumes from):
     pass the editor's current keyframe so Pause holds the frame you're looking at."""
-    send_cmd(0x0F, PLAYBACK_CMD, 1 if playing else 0, frame)
+    if profiles.active().write_style == 't4k':
+        send_cmd(0x0F, 0x00, 0x00, 0x3C, 0xE0, 0x01 if playing else 0x00, 0x01)
+    else:
+        send_cmd(0x0F, PLAYBACK_CMD, 1 if playing else 0, frame)
 
 
 def speed_ui(raw):
@@ -274,13 +305,15 @@ def read_fields(slot):
     """(bank, addr, len) reads that populate the live lighting controls for
     `slot`: that slot record's speed (+2) and brightness (+3), plus the three
     bank-global power settings. Pair the replies back up via FIELD_SPEED etc."""
-    rec = 0x0001 + slot * LED_REC
+    bank = led_bank()
+    rec = record_addr(slot)
+    audio, pickup, sleep = power_addrs()
     return [
-        (LED_BANK, rec + REC_SPEED_OFF, 1),
-        (LED_BANK, rec + REC_BRIGHT_OFF, 1),
-        (LED_BANK, AUDIO_REACTIVE, 1),
-        (LED_BANK, PICKUP_WAKE, 1),
-        (LED_BANK, SLEEP_TIMEOUT, 1),
+        (bank, rec + REC_SPEED_OFF, 1),
+        (bank, rec + REC_BRIGHT_OFF, 1),
+        (bank, audio, 1),
+        (bank, pickup, 1),
+        (bank, sleep, 1),
     ]
 
 
@@ -297,19 +330,20 @@ READ_CHUNK = 56
 
 def record_addr(slot):
     """Address of slot `slot`'s 124-byte record (its first byte = effect type)."""
-    return 0x0001 + slot * LED_REC
+    return records_start() + slot * LED_REC
 
 
 def record_read_fields(slot, chunk=None):
     """(bank, addr, len) chunk reads covering slot `slot`'s whole 124-byte record.
     `chunk` overrides the per-reply cap for a transport that carries less."""
+    bank = led_bank()
     base = record_addr(slot)
     size = int(chunk or READ_CHUNK)
     fields = []
     off = 0
     while off < LED_REC:
         ln = min(size, LED_REC - off)
-        fields.append((LED_BANK, base + off, ln))
+        fields.append((bank, base + off, ln))
         off += ln
     return fields
 

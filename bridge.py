@@ -33,6 +33,7 @@ from vendors.gamesir.models.g7pro import handoff as g7handoff
 from vendors.gamesir.models.g7se import protocol as g7se
 from vendors.gamesir.models.supernova import editor as sn_editor
 from vendors.gamesir.models.supernova import protocol as supernova
+from vendors.gamesir.models.t4k import protocol as t4k
 import controller_profile as profiles
 import kf_cache
 import kwin
@@ -215,6 +216,7 @@ class GamesirBridge(QObject):
         self._config_loading_gen = None
         self._config_generation = None
         self._config = {}               # friendly key -> loaded value
+        self._t4k_remap_raw = {}        # T4K raw loaded remap headers (preserves flags)
         self._pending = {}              # addr -> {'data','label','display'}
         self._apply_status = ''         # transient Apply read-back result (UI hint)
         self._g7_dock = None
@@ -456,6 +458,7 @@ class GamesirBridge(QObject):
         self._config_loading_gen = None
         self._config_generation = None
         self._config = {}
+        self._t4k_remap_raw = {}
         self._g7_dock = None
         self._g7_dock_loading = False
         if self._pending:
@@ -520,15 +523,17 @@ class GamesirBridge(QObject):
                             # evdev model with no vendor channel): don't read
         slot = state['led_slot']
         power = _lighting_feature('lighting_power')
-        if (slot is not None and 0 <= slot <= 3
+        bank = led.led_bank()
+        audio_addr, pickup_addr, sleep_addr = led.power_addrs()
+        if (slot is not None and 0 <= slot < led.num_slots()
                 and slot != self._loaded_led_slot and self._led_loading is None):
             self._loaded_led_slot = slot
             reads = led.record_read_fields(slot, self._prof.read_chunk)
             if power:
                 reads = reads + [
-                    (led.LED_BANK, led.AUDIO_REACTIVE, 1),
-                    (led.LED_BANK, led.PICKUP_WAKE, 1),
-                    (led.LED_BANK, led.SLEEP_TIMEOUT, 1),
+                    (bank, audio_addr, 1),
+                    (bank, pickup_addr, 1),
+                    (bank, sleep_addr, 1),
                 ]
             control.request_regs(reads)
             self._led_loading = slot
@@ -536,20 +541,20 @@ class GamesirBridge(QObject):
         slot = self._led_loading
         if slot is None:
             return
-        recvals = {addr: control.reg_result(bank, addr)
-                   for bank, addr, _ln in led.record_read_fields(
+        recvals = {addr: control.reg_result(b, addr)
+                   for b, addr, _ln in led.record_read_fields(
                        slot, self._prof.read_chunk)}
         if any(v is None for v in recvals.values()):
             return                              # still waiting on replies
         if power:
-            audio = control.reg_result(led.LED_BANK, led.AUDIO_REACTIVE)
-            pickup = control.reg_result(led.LED_BANK, led.PICKUP_WAKE)
-            sleep = control.reg_result(led.LED_BANK, led.SLEEP_TIMEOUT)
+            audio = control.reg_result(bank, audio_addr)
+            pickup = control.reg_result(bank, pickup_addr)
+            sleep = control.reg_result(bank, sleep_addr)
             if audio is None or pickup is None or sleep is None:
                 return
-            self._light_loaded[led.AUDIO_REACTIVE] = [audio[0]]
-            self._light_loaded[led.PICKUP_WAKE] = [pickup[0]]
-            self._light_loaded[led.SLEEP_TIMEOUT] = [sleep[0]]
+            self._light_loaded[audio_addr] = [audio[0]]
+            self._light_loaded[pickup_addr] = [pickup[0]]
+            self._light_loaded[sleep_addr] = [sleep[0]]
 
         self._led_loading = None
         record = led.stitch_record(slot, recvals, self._prof.read_chunk)
@@ -591,9 +596,10 @@ class GamesirBridge(QObject):
         if self._loaded_frames:
             self._light_colors = list(self._loaded_frames[0])
         if _lighting_feature('lighting_power'):
-            for addr, attr, conv in ((led.AUDIO_REACTIVE, '_audio_reactive', bool),
-                                     (led.PICKUP_WAKE, '_pickup_wake', bool),
-                                     (led.SLEEP_TIMEOUT, '_sleep_label', led.sleep_label)):
+            audio_addr, pickup_addr, sleep_addr = led.power_addrs()
+            for addr, attr, conv in ((audio_addr, '_audio_reactive', bool),
+                                     (pickup_addr, '_pickup_wake', bool),
+                                     (sleep_addr, '_sleep_label', led.sleep_label)):
                 v = self._staged_light(addr)
                 if v is not None:
                     setattr(self, attr, conv(v[0]))
@@ -633,7 +639,7 @@ class GamesirBridge(QObject):
         if base[:len(data)] == data:
             self._pending.pop(key, None)
         else:
-            self._pending[key] = {'addr': addr, 'bank': led.LED_BANK, 'data': data,
+            self._pending[key] = {'addr': addr, 'bank': led.led_bank(), 'data': data,
                                   'label': label, 'display': display, 'kind': 'lighting'}
         self._light_keys = {k for k in self._pending
                             if isinstance(k, tuple) and k[:1] == ('light',)}
@@ -1100,15 +1106,26 @@ class GamesirBridge(QObject):
         resolution = vals.get(p.SHARED_STICK_RESOLUTION)
         if resolution and resolution[0] in range(5):
             out['stick_resolution'] = 12 - resolution[0]
-        if p.ST_TRAJ is not None:  out['st_traj'] = cfg.enum_index(g(p.ST_TRAJ), cfg.TRAJ)
-        if p.RS_TRAJ is not None:  out['rs_traj'] = cfg.enum_index(g(p.RS_TRAJ), cfg.TRAJ)
-        def hair(side, addr):
-            b = vals[addr]           # [mode, min, max]
-            out[side + '_hair'] = cfg.enum_index(b[0], cfg.HAIR_MODES)
-            out[side + '_hair_min'] = b[1] if len(b) > 1 else 10
-            out[side + '_hair_max'] = b[2] if len(b) > 2 else 90
-        if p.LT_HAIR is not None:  hair('lt', p.LT_HAIR)
-        if p.RT_HAIR is not None:  hair('rt', p.RT_HAIR)
+        if p is profiles.T4K:
+            self._t4k_remap_raw = {addr: list(vals[addr]) for _n, addr in p.REMAP_SLOTS}
+            st_traj, st_dz_max = t4k.unpack_traj_dz_max(g(t4k.ST_TRAJ_DZ_MAX))
+            rs_traj, rs_dz_max = t4k.unpack_traj_dz_max(g(t4k.RS_TRAJ_DZ_MAX))
+            out['st_traj'] = st_traj
+            out['rs_traj'] = rs_traj
+            out['st_dz_max'] = st_dz_max
+            out['rs_dz_max'] = rs_dz_max
+            out['lt_hair'] = 1 if g(p.LT_HAIR) else 0
+            out['rt_hair'] = 1 if g(p.RT_HAIR) else 0
+        else:
+            if p.ST_TRAJ is not None:  out['st_traj'] = cfg.enum_index(g(p.ST_TRAJ), cfg.TRAJ)
+            if p.RS_TRAJ is not None:  out['rs_traj'] = cfg.enum_index(g(p.RS_TRAJ), cfg.TRAJ)
+            def hair(side, addr):
+                b = vals[addr]           # [mode, min, max]
+                out[side + '_hair'] = cfg.enum_index(b[0], cfg.HAIR_MODES)
+                out[side + '_hair_min'] = b[1] if len(b) > 1 else 10
+                out[side + '_hair_max'] = b[2] if len(b) > 2 else 90
+            if p.LT_HAIR is not None:  hair('lt', p.LT_HAIR)
+            if p.RT_HAIR is not None:  hair('rt', p.RT_HAIR)
         if p.ST_CURVE is not None: out['st_curve'] = curve('st', p.ST_CURVE)
         if p.RS_CURVE is not None: out['rs_curve'] = curve('rs', p.RS_CURVE)
         if p.LT_CURVE is not None: out['lt_curve'] = curve('lt', p.LT_CURVE)
@@ -1120,6 +1137,8 @@ class GamesirBridge(QObject):
         elif p.POLL_RATE is not None:
             out['poll'] = min(g(p.POLL_RATE), len(p.POLL_RATES) - 1)
         for key, (addr, _lbl) in self._scalars.items():
+            if p is profiles.T4K and key in ('st_dz_max', 'rs_dz_max'):
+                continue
             b = vals[addr]
             if p.dz_wide and key in _WIDE_SCALAR_KEYS and len(b) >= 2:
                 out[key] = round(((b[0] << 8) | b[1]) / 10.0, 1)   # 16-bit ×10 -> % (0.1)
@@ -1132,6 +1151,10 @@ class GamesirBridge(QObject):
             # rebinds share one path; the UI resolves the label via targetLabel().
             if p is profiles.G7_SE:
                 code = g7se.decode_remap(rec, addr)
+            elif p is profiles.T4K:
+                mode_addr = t4k.TRIGGER_MODE_FOR_TARGET.get(addr)
+                mode_byte = g(mode_addr) if mode_addr is not None else None
+                code = t4k.decode_remap_record(rec, addr, mode_byte=mode_byte)
             else:
                 code = cfg.decode_remap_record(rec)
                 if code >= 0 and p.REMAP_DEFAULTS.get(addr) == code:
@@ -1318,6 +1341,9 @@ class GamesirBridge(QObject):
             # shared dongle, the unverified wired identity); "not in Xbox mode"
             # would be wrong for every one of those.
             return state.get('config_status') or 'Super Nova: input only.'
+        if profiles.active() is profiles.T4K_OTHER:
+            return ('T4 Kaleid in Android/HID mode. Switch back to PC/XInput mode '
+                    'so Deadband can open configuration.')
         return ('Not in Xbox mode. Use the controller\'s Start / pause buttons '
                 'to switch to Xbox/XInput mode so the app can read it.')
 
@@ -1480,7 +1506,7 @@ class GamesirBridge(QObject):
     @Property(bool, notify=controllerChanged)
     def hasKeyboardMouseTargets(self):
         # the Super Nova's verified remap write is gamepad -> gamepad only
-        return (self._prof not in (profiles.G7_SE, profiles.NOVA_2_LITE)
+        return (self._prof not in (profiles.G7_SE, profiles.NOVA_2_LITE, profiles.T4K)
                 and self._prof.write_style != 'supernova')
 
     @Property(bool, notify=controllerChanged)
@@ -1523,7 +1549,8 @@ class GamesirBridge(QObject):
         kernel driver and need no such trade-off. Drives the Configure/Release
         button and the released-state overlay, which used to be keyed on
         isG7Pro -- a second claiming model is what separates the two meanings."""
-        return (profiles.is_recognized() and profiles.active().transport == 'usb_vendor'
+        return (profiles.is_recognized()
+                and profiles.active().transport in ('usb_vendor', 't4k_claim')
                 and (profiles.active() is not profiles.G7_SE
                      or self._se_configuration_supported()))
 
@@ -1613,13 +1640,13 @@ class GamesirBridge(QObject):
         """Cyclone/G7: control.rumble's motor commands. Super Nova: the pad's own
         test pulse (control.supernova_vibrate_test)."""
         return (self._prof or profiles.DEFAULT).write_style in (
-            'cyclone', 'g7', 'g7se', 't4n2', 'supernova')
+            'cyclone', 'g7', 'g7se', 't4n2', 't4k', 'supernova')
 
     @Property(bool, notify=controllerChanged)
     def rumbleTestPerMotor(self):
         """Whether a test drives one motor. The Super Nova's test pulse runs both
         whichever side it's sent for, so its page tests a strength instead."""
-        return (self._prof or profiles.DEFAULT).write_style in ('cyclone', 'g7', 'g7se', 't4n2')
+        return (self._prof or profiles.DEFAULT).write_style in ('cyclone', 'g7', 'g7se', 't4n2', 't4k')
 
     @Property(bool, notify=controllerChanged)
     def backupSupported(self):
@@ -1694,7 +1721,7 @@ class GamesirBridge(QObject):
     # whole 480-byte semantic blobs; the older synthetic-register demo backend
     # only emulates individual hidraw register reads.
     _DEMO_MODELS = (profiles.CYCLONE, profiles.G7_8K, profiles.TARANTULA_PRO_8K,
-                    profiles.KALEID, profiles.NOVA_2_LITE)
+                    profiles.KALEID, profiles.NOVA_2_LITE, profiles.T4K)
 
     @staticmethod
     def _demo_id(prof):
@@ -1739,7 +1766,25 @@ class GamesirBridge(QObject):
             for attr in ('LT_HAIR', 'RT_HAIR'):
                 a = getattr(prof, attr, None)
                 if a is not None:
-                    regs[(bank, a)] = [0, 10, 90]
+                    regs[(bank, a)] = [0] if prof is profiles.T4K else [0, 10, 90]
+        if prof is profiles.T4K:
+            regs[(t4k.BANK, t4k.ST_TRAJ_DZ_MAX)] = [100]
+            regs[(t4k.BANK, t4k.RS_TRAJ_DZ_MAX)] = [100]
+            regs[(t4k.BANK, t4k.DPAD_SWAP)] = [0, 0]
+            regs[(t4k.BANK, t4k.DPAD_LOCK)] = [0]
+            regs[(t4k.BANK, t4k.LT_MODE)] = [2]
+            regs[(t4k.BANK, t4k.RT_MODE)] = [2]
+            for _name, addr in t4k.FRONT_REMAP_SLOTS:
+                regs[(t4k.BANK, addr)] = [0x01, 0x00, 0x0C, t4k.REMAP_SELF[addr]]
+            for _name, addr in t4k.REAR_REMAP_SLOTS:
+                regs[(t4k.BANK, addr)] = [0x01, 0x04, 0x0C, t4k.REMAP_SELF[addr]]
+            for _name, addr in t4k.TRIGGER_REMAP_SLOTS:
+                regs[(t4k.BANK, addr)] = [t4k.REMAP_SELF[addr]]
+            regs[(t4k.LIGHT_BANK, t4k.LIGHT_SELECTORS[0])] = [0]
+            regs[(t4k.LIGHT_BANK, t4k.LIGHT_RECORDS_START)] = list(led.PATTERNS['Flow'])
+            regs[(t4k.LIGHT_BANK, t4k.AUDIO_REACTIVE)] = [0]
+            regs[(t4k.LIGHT_BANK, t4k.PICKUP_WAKE)] = [0]
+            regs[(t4k.LIGHT_BANK, t4k.SLEEP_TIMEOUT)] = [10]
         return regs
 
     def _bind_demo(self, prof):
@@ -1953,7 +1998,8 @@ class GamesirBridge(QObject):
         if not _lighting_feature('lighting_power'):
             return              # the power block isn't mapped on every model
         self._audio_reactive = bool(on)
-        self._stage_light(led.AUDIO_REACTIVE, [1 if on else 0], 'Audio reactive',
+        audio_addr, _pickup, _sleep = led.power_addrs()
+        self._stage_light(audio_addr, [1 if on else 0], 'Audio reactive',
                           'On' if on else 'Off')
 
     @Slot(bool)
@@ -1961,7 +2007,8 @@ class GamesirBridge(QObject):
         if not _lighting_feature('lighting_power'):
             return              # the power block isn't mapped on every model
         self._pickup_wake = bool(on)
-        self._stage_light(led.PICKUP_WAKE, [1 if on else 0], 'Pick-up to wake',
+        _audio, pickup_addr, _sleep = led.power_addrs()
+        self._stage_light(pickup_addr, [1 if on else 0], 'Pick-up to wake',
                           'On' if on else 'Off')
 
     @Slot(str)
@@ -1969,7 +2016,8 @@ class GamesirBridge(QObject):
         if not _lighting_feature('lighting_power'):
             return              # the power block isn't mapped on every model
         self._sleep_label = label
-        self._stage_light(led.SLEEP_TIMEOUT, [led.sleep_raw(label)], 'Sleep timer', label)
+        _audio, _pickup, sleep_addr = led.power_addrs()
+        self._stage_light(sleep_addr, [led.sleep_raw(label)], 'Sleep timer', label)
 
     # ---------------------------------------------------- 8K simple lighting view
     @Property('QVariantList', constant=True)
@@ -2385,7 +2433,7 @@ class GamesirBridge(QObject):
     def targetCategories(self):
         """Categorized targets for the macro/remap picker: [{name, targets:[{name,code}]}].
         Buttons (gamepad) + Keyboard + Mouse — the controller emits all three."""
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE, profiles.T4K):
             return [{'name': 'Buttons', 'targets': self.buttonTargets}]
         return [{'name': cat, 'targets': [{'name': n, 'code': c} for n, c in
                 (self._prof.REMAP_TARGETS if cat == 'Buttons' else items) if c != 0xff]}
@@ -2400,7 +2448,7 @@ class GamesirBridge(QObject):
                      + list(cfg.NUMPAD_TARGETS) + list(g7pro.MOUSE_TARGETS))
             return dict((c, n) for n, c in items).get(code, '0x%02x' % code)
         own = dict((c, n) for n, c in self._prof.REMAP_TARGETS)
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE, profiles.T4K):
             return own.get(code, '0x%02x' % code)
         if self._prof.write_style == 'supernova':
             # Its codes are GameSir's own; the Cyclone table would misname them.
@@ -2419,7 +2467,7 @@ class GamesirBridge(QObject):
 
     @Property('QVariantList', notify=controllerChanged)
     def mouseTargets(self):
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE, profiles.T4K):
             return []
         items = g7pro.MOUSE_TARGETS if self._prof is profiles.G7_PRO else cfg.MOUSE_TARGETS
         return [{'name': n, 'code': c} for n, c in items]
@@ -2765,9 +2813,9 @@ class GamesirBridge(QObject):
         return {name: [list(p) for p in cfg.curve_points(blk)]
                 for name, blk in cfg.CURVE_BLOCKS}
 
-    @Property('QVariantList', constant=True)
+    @Property('QVariantList', notify=controllerChanged)
     def hairModes(self):
-        return [name for name, _ in cfg.HAIR_MODES]
+        return [name for name, _ in self._prof.HAIR_MODES]
 
     @Property(int, notify=pendingChanged)
     def pendingCount(self):
@@ -2799,10 +2847,11 @@ class GamesirBridge(QObject):
         against the pad's read-back; None for anything that isn't a record."""
         loaded = self._light_loaded.get(r['addr'])
         data = r['data']
+        start = led.records_start()
         if (not _keyframe_lighting() or loaded is None or len(data) != led.LED_REC
-                or (r['addr'] - 1) % led.LED_REC):
+                or (r['addr'] - start) % led.LED_REC):
             return None
-        label = f'Lighting profile {(r["addr"] - 1) // led.LED_REC + 1}'
+        label = f'Lighting profile {(r["addr"] - start) // led.LED_REC + 1}'
         out = []
         if data[:2] != loaded[:2] or data[4:] != loaded[4:]:
             name = led.match_pattern(data)
@@ -2836,11 +2885,41 @@ class GamesirBridge(QObject):
     # (its address map omits it), mirroring the read side (_build_config): without
     # them a partially-mapped model would KeyError in the Qt slot, and setPoll
     # would stage a None address that crashes the Apply worker at `addr + i`.
+    def _t4k_stage_stick_shared(self, addr, traj=None, dz_max=None):
+        """Read-modify-write staging for T4K shared (Raw << 7) | outer_dz byte."""
+        side = 'st' if addr == t4k.ST_TRAJ_DZ_MAX else 'rs'
+        edit = state.get('edit_profile') or state.get('profile')
+        bank = self._prof.profile_bank(edit)
+        if bank is None:
+            return
+        loaded_traj = self._config.get(side + '_traj', 0)
+        loaded_dz_max = self._config.get(side + '_dz_max', 100)
+        cur = self._pending.get((bank, addr))
+        if cur is not None:
+            cur_traj, cur_dz_max = t4k.unpack_traj_dz_max(cur['data'][0])
+        else:
+            cur_traj, cur_dz_max = loaded_traj, loaded_dz_max
+        new_traj = cur_traj if traj is None else (1 if traj else 0)
+        new_dz_max = (cur_dz_max if dz_max is None
+                      else max(0, min(100, int(round(float(dz_max))))))
+        combined = t4k.pack_traj_dz_max(new_traj, new_dz_max)
+        loaded_combined = t4k.pack_traj_dz_max(loaded_traj, loaded_dz_max)
+        if not self._backup_busy and combined == loaded_combined:
+            if self._pending.pop((bank, addr), None) is not None:
+                self.pendingChanged.emit()
+            return
+        label = ('Left' if side == 'st' else 'Right') + ' stick outer DZ / trajectory'
+        disp = f'{new_dz_max}%, {"Raw" if new_traj else "Circle"}'
+        self._queue(addr, [combined], label, disp)
+
     @Slot(str, float)
     def setScalar(self, key, value):
         if key not in self._scalars:
             return
         addr, label = self._scalars[key]
+        if self._prof is profiles.T4K and key in ('st_dz_max', 'rs_dz_max'):
+            self._t4k_stage_stick_shared(addr, dz_max=value)
+            return
         data, disp = self._scalar_bytes(key, value)
         # A value equal to what's on the pad is NOT a change: cancel any pending
         # edit for it instead of staging one. Range sliders report both handles on
@@ -2871,6 +2950,9 @@ class GamesirBridge(QObject):
     def setTraj(self, side, index):
         if side not in self._traj_addr:
             return
+        if self._prof is profiles.T4K:
+            self._t4k_stage_stick_shared(self._traj_addr[side], traj=index)
+            return
         name, code = cfg.TRAJ[index]
         self._queue(self._traj_addr[side], [code],
                     ('Left' if side == 'st' else 'Right') + ' stick trajectory', name)
@@ -2878,6 +2960,19 @@ class GamesirBridge(QObject):
     @Slot(str, int)
     def setHair(self, side, index):
         if side not in self._hair_addr:
+            return
+        if self._prof is profiles.T4K:
+            if not 0 <= index < len(self._prof.HAIR_MODES):
+                return
+            name, data = self._prof.HAIR_MODES[index]
+            addr = self._hair_addr[side]
+            loaded = self._config.get(side + '_hair')
+            if not self._backup_busy and loaded == index:
+                edit = state.get('edit_profile') or state.get('profile')
+                if self._pending.pop((self._prof.profile_bank(edit), addr), None) is not None:
+                    self.pendingChanged.emit()
+                return
+            self._queue(addr, list(data), side.upper() + ' hair-trigger', name)
             return
         name, data = cfg.HAIR_MODES[index]
         if self._prof in (profiles.G7_PRO, profiles.G7_SE):
@@ -2900,13 +2995,13 @@ class GamesirBridge(QObject):
         v = max(0, min(100, int(value)))
         self._queue(self._hair_addr[side] + 2, [v], side.upper() + ' hair max', v)
 
-    @Property('QVariantList', constant=True)
+    @Property('QVariantList', notify=controllerChanged)
     def hairModePresets(self):
         """Per-mode [min, max] the mode preset writes, or null if the mode keeps the
         current thresholds (Fixed). Lets the editor snap the min/max sliders when a
         mode is picked, matching what the device just stored."""
         out = []
-        for _name, block in cfg.HAIR_MODES:
+        for _name, block in self._prof.HAIR_MODES:
             out.append([block[1], block[2]] if len(block) >= 3 else None)
         return out
 
@@ -2957,6 +3052,8 @@ class GamesirBridge(QObject):
     def canCombo(self, source):
         """Whether this button can hold a key combo (#30): the Cyclone-protocol
         pads' full records, verified on a Cyclone 2."""
+        if self._prof is profiles.T4K:
+            return False
         addr = self._remap_addr.get(source)
         return (addr is not None and profiles.is_recognized()
                 and self._prof.remap_len(addr) == 1 + cfg.COMBO_MAX_KEYS)
@@ -3004,7 +3101,7 @@ class GamesirBridge(QObject):
 
     @Slot(str, str)
     def setRemap(self, source, target):
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE, profiles.T4K):
             code = dict(self._prof.REMAP_TARGETS).get(target)
             if target == cfg.REMAP_NONE:
                 code = -1
@@ -3062,6 +3159,38 @@ class GamesirBridge(QObject):
                 if self._pending.pop(pkey, None) is not None:
                     self.pendingChanged.emit()
                 return
+        if self._prof is profiles.T4K:
+            code = -1 if code < 0 else code & 0xFF
+            targets = dict(self._prof.REMAP_TARGETS)
+            if code != -1 and code not in targets.values():
+                return
+            if code == targets.get(source):
+                code = -1
+            existing = self._t4k_remap_raw.get(addr)
+            try:
+                writes = t4k.encode_remap_writes(addr, code, existing)
+            except ValueError as exc:
+                self._set_apply_status(f'⚠ {exc}')
+                return
+            loaded = self._config.get('remap', {}).get(source)
+            edit = state.get('edit_profile') or state.get('profile')
+            bank = self._prof.profile_bank(edit)
+            if not self._backup_busy and loaded == code:
+                changed = False
+                for waddr, _wbytes in writes:
+                    if self._pending.pop((bank, waddr), None) is not None:
+                        changed = True
+                if changed:
+                    self.pendingChanged.emit()
+                return
+            label = cfg.REMAP_NONE if code < 0 else self.targetLabel(code)
+            for waddr, wbytes in writes:
+                if waddr in t4k.TRIGGER_MODE_FOR_TARGET.values():
+                    self._queue(waddr, wbytes, source + ' remap mode',
+                                'Analog' if wbytes[0] == 0x02 else 'Remapped')
+                else:
+                    self._queue(waddr, wbytes, 'Rebind ' + source, label)
+            return
         if code < 0:
             default_code = self._prof.REMAP_DEFAULTS.get(addr)
             data = [0x01, default_code] if default_code is not None else [0x00, 0x00]
@@ -3087,7 +3216,24 @@ class GamesirBridge(QObject):
 
     @Slot(str, int)
     def setG7Extra(self, name, value):
-        """Stage one approved G7-only (or Nova 2 Lite D-pad) setting."""
+        """Stage one approved G7-only (or Nova 2 Lite / T4K D-pad) setting."""
+        if self._prof is profiles.T4K and name in ('dpad_swap', 'dpad_lock'):
+            x = self._prof.extras
+            val = 1 if value else 0
+            if name == 'dpad_swap':
+                addr, data = x['DPAD_SWAP'], [val, val]
+            else:
+                addr, data = x['DPAD_LOCK'], [val]
+            loaded = self._config.get(name)
+            if not self._backup_busy and loaded is not None and bool(loaded) == bool(val):
+                edit = state.get('edit_profile') or state.get('profile')
+                if self._pending.pop((self._prof.profile_bank(edit), addr), None) is not None:
+                    self.pendingChanged.emit()
+                return
+            self._queue(addr, data,
+                        'Swap left stick / D-pad' if name == 'dpad_swap' else 'Diagonal lock',
+                        'On' if val else 'Off')
+            return
         if self._prof is profiles.NOVA_2_LITE and name in ('dpad_swap', 'dpad_lock'):
             x = self._prof.extras
             addr = x['DPAD_SWAP' if name == 'dpad_swap' else 'DPAD_LOCK']
@@ -3189,6 +3335,24 @@ class GamesirBridge(QObject):
         """Mirror a written value back into the cached config snapshot so the
         editor doesn't re-seed a stale value after Save (the 'second edit reverts
         the first' bug: the device was correct, but our cache wasn't)."""
+        if self._prof is profiles.T4K:
+            if addr in (t4k.ST_TRAJ_DZ_MAX, t4k.RS_TRAJ_DZ_MAX):
+                side = 'st' if addr == t4k.ST_TRAJ_DZ_MAX else 'rs'
+                traj, dz_max = t4k.unpack_traj_dz_max(data[0])
+                self._config[side + '_traj'] = traj
+                self._config[side + '_dz_max'] = dz_max
+                return
+            if addr in (self._prof.LT_HAIR, self._prof.RT_HAIR):
+                side = 'lt' if addr == self._prof.LT_HAIR else 'rt'
+                self._config[side + '_hair'] = 1 if data[0] else 0
+                return
+            if addr in t4k.TRIGGER_MODE_FOR_TARGET.values():
+                return
+            if addr in self._addr_to_remap:
+                self._t4k_remap_raw[addr] = list(data)
+                self._config.setdefault('remap', {})[self._addr_to_remap[addr]] = \
+                    t4k.decode_remap_record(data, addr)
+                return
         if addr in self._addr_to_scalar:
             self._config[self._addr_to_scalar[addr]] = data[0]
         elif addr in self._addr_to_curve:
@@ -3236,7 +3400,7 @@ class GamesirBridge(QObject):
         # Continuous Trigger batches (#22) while everything else took the path
         # below; two save paths drift. The G7 Pro keeps the path below -- its
         # writes go over its own enveloped channel with per-field quirks.
-        if self._prof.write_style in ('cyclone', 'g7se', 'gip', 't4n2'):
+        if self._prof.write_style in ('cyclone', 'g7se', 'gip', 't4n2', 't4k'):
             self._apply_transactional()
             return
         if self._prof.write_style == 'supernova':
@@ -3413,7 +3577,7 @@ class GamesirBridge(QObject):
         if self._prof is profiles.G7_SE and not g7se.CONFIGURATION_VERIFIED:
             self._set_apply_status('Apply refused: G7 SE cold-start replies remain unverified')
             return
-        if (self._prof.write_style not in ('cyclone', 'g7se', 'gip', 't4n2') or profiles.active() is not self._prof
+        if (self._prof.write_style not in ('cyclone', 'g7se', 'gip', 't4n2', 't4k') or profiles.active() is not self._prof
                 or not profiles.is_recognized() or not state.get('connected')
                 or self._driving != state.get('driving')
                 or state.get('driving') != state.get('selected')):
@@ -3474,8 +3638,8 @@ class GamesirBridge(QObject):
 
         def select(bank):
             check_session()
-            if prof is profiles.G7_SE:
-                return  # SE bank reads/writes do not require activating the bank.
+            if prof is profiles.G7_SE or not prof.software_profile_switch:
+                return  # SE and single-bank pads do not switch active banks.
             if bank in prof.profile_banks:
                 # the shared confirmed switch (never a raw 0x07: set_profile
                 # refuses models where it's destructive, e.g. the Kaleid). It
@@ -3528,7 +3692,8 @@ class GamesirBridge(QObject):
                 # (the G7 SE doesn't re-enumerate, so its rate is read back)
                 unverified = ({(b, a) for b, a, _d in changes
                                if a == prof.POLL_RATE and b in prof.profile_banks}
-                              if prof.POLL_RATE is not None and prof is not profiles.G7_SE else set())
+                              if prof.POLL_RATE is not None
+                              and prof not in (profiles.G7_SE, profiles.T4K) else set())
                 ok, message = register_transaction.apply(
                     changes, read, write, os.path.join(base, 'deadband', 'controller-backups'),
                     prof.name, unverified=unverified, recovery_blocks=prof.write_style == 't4n2')
