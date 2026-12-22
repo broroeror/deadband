@@ -1577,13 +1577,28 @@ def _probe_razer():
     return razer_probe.probe_lines()
 
 
+def _probe_glorious():
+    """Glorious Model D Wireless family: model, firmware, and every readable
+    setting of the three profiles, using read commands only
+    (vendors/glorious/probe.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        from vendors.glorious import probe as glorious_probe
+    except Exception as e:
+        return ['### Probe: Glorious mouse', f'- could not load the Glorious code: {e}']
+    return glorious_probe.probe_lines()
+
+
 def probe():
     """The --probe sections, as report lines. Close Deadband first: it holds
     the same devices."""
     lines = ['', '## Probe (read-only device questions; close Deadband first)']
     parts = ((_probe_gamesir, _probe_buttons, _probe_motion, _probe_g7_unconfirmed, _probe_mouse,
-              _probe_razer)
-             if sys.platform.startswith('linux') else (_probe_gamesir_portable, _probe_mouse, _probe_razer))
+              _probe_razer, _probe_glorious)
+             if sys.platform.startswith('linux')
+             else (_probe_gamesir_portable, _probe_mouse, _probe_razer, _probe_glorious))
     for part in parts:
         try:
             lines += [''] + part()
