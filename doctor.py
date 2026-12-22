@@ -1564,12 +1564,26 @@ def _probe_g7_unconfirmed():
     return out
 
 
+def _probe_razer():
+    """Razer Basilisk V3 Pro: model, firmware, profiles, DPI, lighting and
+    every button, using read commands only (vendors/razer/probe.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        from vendors.razer import probe as razer_probe
+    except Exception as e:
+        return ['### Probe: Razer mouse', f'- could not load the Razer code: {e}']
+    return razer_probe.probe_lines()
+
+
 def probe():
     """The --probe sections, as report lines. Close Deadband first: it holds
     the same devices."""
     lines = ['', '## Probe (read-only device questions; close Deadband first)']
-    parts = ((_probe_gamesir, _probe_buttons, _probe_motion, _probe_g7_unconfirmed, _probe_mouse)
-             if sys.platform.startswith('linux') else (_probe_gamesir_portable, _probe_mouse))
+    parts = ((_probe_gamesir, _probe_buttons, _probe_motion, _probe_g7_unconfirmed, _probe_mouse,
+              _probe_razer)
+             if sys.platform.startswith('linux') else (_probe_gamesir_portable, _probe_mouse, _probe_razer))
     for part in parts:
         try:
             lines += [''] + part()

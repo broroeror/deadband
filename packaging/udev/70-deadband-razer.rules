@@ -1,0 +1,21 @@
+# Deadband — let the logged-in user talk to a Razer Basilisk V3 Pro without root
+# (TAG+="uaccess" hands the device to whoever is logged in at the seat, the same
+# mechanism the GameSir and G502 X rules use).
+#
+# Install:
+#   sudo cp packaging/udev/70-deadband-razer.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload && sudo udevadm trigger
+# then unplug and replug the mouse (or its HyperSpeed dongle).
+#
+# If OpenRazer is installed, its daemon talks to the same mouse; stop it while
+# Deadband is open so the two don't answer each other's questions.
+
+# Basilisk V3 Pro: wired / HyperSpeed dongle
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00aa", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00ab", TAG+="uaccess"
+# Basilisk V3 Pro 35K: wired / HyperSpeed dongle
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00cc", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00cd", TAG+="uaccess"
+# Basilisk V3 Pro 35K Phantom Green Edition: wired / HyperSpeed dongle
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00d6", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00d7", TAG+="uaccess"
