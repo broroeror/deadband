@@ -9,8 +9,9 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 
 ### Added
 - **Glorious Model D Wireless support**, over its cable or wireless receiver.
-  Buttons, one to six DPI stages, report rate, lift-off distance, debounce, sleep
-  timer and lighting on all three onboard profiles, whole-mouse backup and
+  Buttons, onboard macros (once, while held, or on/off from the same button), one
+  to six DPI stages, report rate, lift-off distance, debounce, sleep timer and
+  lighting on all three onboard profiles, whole-mouse backup and
   restore, and Game profiles switching. Every write is read back to confirm it.
   The mouse can't report its lighting, so the Lights page shows what Deadband
   last set and says so. Thanks to the MIT-licensed mxw and MausMakro projects,

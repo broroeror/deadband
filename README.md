@@ -58,9 +58,10 @@ The configurable models offer:
 - **Mouse profiles** — all five onboard profiles: pick which one you're editing,
   name them, switch which one the mouse runs, and restore any of them to the
   mouse's own factory copy. **Back up** the whole mouse to one file and restore it.
-- **Glorious Model D Wireless** (cable or receiver) — button remaps, 1–6 DPI
-  stages, report rate, lift-off, debounce, sleep timer, and lighting, on all three
-  onboard profiles, plus whole-mouse backup and restore.
+- **Glorious Model D Wireless** (cable or receiver) — button remaps, onboard
+  macros (once, while held, or on/off), 1–6 DPI stages, report rate, lift-off,
+  debounce, sleep timer, and lighting, on all three onboard profiles, plus
+  whole-mouse backup and restore.
 - **Game profiles** (Linux) — pick a controller and mouse profile per game;
   Deadband switches to them while the game runs (Steam or any program) and back
   when it closes.

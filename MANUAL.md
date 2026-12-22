@@ -11,7 +11,7 @@ the app's architecture, and reverse-engineering findings, see
 
 - [Using the app](#using-the-app) — every feature, what it does and how to use it
 - [The mouse (G502 X)](#the-mouse-g502-x) — profiles, buttons, DPI, and macros
-- [The Glorious Model D Wireless](#the-glorious-model-d-wireless) — buttons, DPI, performance, and lighting
+- [The Glorious Model D Wireless](#the-glorious-model-d-wireless) — buttons, macros, DPI, performance, and lighting
 - [Troubleshooting & recovery](#troubleshooting--recovery) — when something isn't working
 - [FAQ](#faq) — the questions that come up
 
@@ -317,7 +317,7 @@ Pick the **Model D Wireless** from the device selector in the header. It works o
 its USB cable or its wireless receiver. If you have a G502 X connected too, both
 appear in the selector, and the mouse pages show whichever one you picked.
 
-Its pages are **Buttons**, **DPI** and **Lights**. Like the G502 X, everything is
+Its pages are **Buttons**, **DPI**, **Macros** and **Lights**. Like the G502 X, everything is
 saved on the mouse itself, edits wait in the pending bar until you press
 **Apply**, and every write is read back to confirm it. Unlike the G502 X, Apply
 doesn't save an automatic backup first, so it's worth taking one with **Back up to
@@ -333,8 +333,23 @@ can't be renamed: the mouse has nowhere to store a name.
 
 Left, right and wheel click, wheel up and down, the two side buttons and the DPI
 button behind the wheel can each be set to any mouse button, a key or key combo,
-scrolling, DPI up / down / cycle, profile cycle, or disabled. Macros aren't
-supported on this mouse yet.
+scrolling, DPI up / down / cycle, profile cycle, a macro, or disabled.
+
+### Macros
+
+The **Macros** tab works like the G502 X's, with what this mouse can play: key
+presses and combos, mouse clicks, and typed text, with a hold time and a pause
+after each step. It can't scroll or send media keys from a macro. A macro can
+play **Once** per press, repeat **While held**, or **Toggle**: one press starts it
+repeating and the next press stops it once the current run finishes. The front and
+back side buttons, the wheel click, the right button and the DPI button can each
+have one; the left button can't, so there's always a way to click.
+
+Macros are stored on the mouse, so they work with Deadband closed and on other
+computers. Each profile's buttons get their own, and backups include them. Typed
+text comes back as one key step per character when you open the macro again,
+because that's how the mouse stores it. A macro made by another app shows as one
+Deadband can't display, and Deadband leaves it alone unless you replace it.
 
 ### DPI and performance
 
