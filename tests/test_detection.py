@@ -169,8 +169,10 @@ class DetectionTests(unittest.TestCase):
         self.assertIs(reader._pick_selected([nova, wired]), wired)
 
     def test_shared_or_foreign_pids_do_not_gain_configuration_access(self):
-        self.assertIsNone(profiles.detect_one(0x1004, 'GameSir T4 Kaleid'))
+        self.assertIs(profiles.detect_one(0x1004, 'GameSir T4 Kaleid'), profiles.T4K)
+        self.assertIs(profiles.detect_one(0x1004, 'Xbox360 Controller for Windows'), profiles.T4K)
         self.assertIsNone(profiles.detect_one(0x1004, None))
+        self.assertIsNone(profiles.detect_one(0x1004, 'Unknown Device'))
         self.assertIs(profiles.detect_one(0x1004, 'GameSir-G7 Pro'), profiles.G7_PRO)
         for pid in (0x100f, 0x1010):
             self.assertNotIn(pid, g7.CONFIG_PIDS)

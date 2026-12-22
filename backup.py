@@ -108,21 +108,35 @@ def _profile_fields():
     return out
 
 
+def _led_slots():
+    return range(led.num_slots())
+
+
+def _power_addrs():
+    return led.power_addrs()
+
+
+def _power_names():
+    audio, pickup, sleep = _power_addrs()
+    return {audio: 'Audio reactive', pickup: 'Pick-up to wake', sleep: 'Sleep timeout (min)'}
+
+
 def _lighting_requests():
     """(bank, addr, length) lighting reads for the active model: Cyclone keyframe
     records + power, or the 8K's flat bank-0x20 block, or nothing."""
     prof = ctrl.active()
     style = prof.lighting_style
     if style == 'cyclone_keyframe':
-        reqs = [(led.LED_BANK, 0x0000, 1)]                 # active-slot selector
-        for slot in LED_SLOTS:
+        lbank = led.led_bank()
+        reqs = [(lbank, addr, 1) for addr in led.selector_addrs()]
+        for slot in _led_slots():
             # full 124-byte records, in chunks this transport can actually carry
             reqs += led.record_read_fields(slot, prof.read_chunk)
         # Only where the power block is known to exist: backing up registers whose
         # presence is unconfirmed would make a RESTORE write them (the Kaleid reads
         # all zeros there, which says nothing about what writing them does).
         if prof.lighting_power:
-            reqs += [(led.LED_BANK, addr, 1) for addr in POWER_ADDRS]
+            reqs += [(lbank, addr, 1) for addr in _power_addrs()]
         return reqs
     if style == 'simple_8k':
         return list(led8k.read_fields())                   # (bank, addr, len)
@@ -204,13 +218,14 @@ def export_async(path, on_progress=None, on_done=None):
 
         for n in prof.profile_banks:
             if n in by_bank:
-                if not _switch_profile(n, gen):
-                    return fail(f'The controller didn\'t switch to profile {n}, so nothing '
-                                'was exported. Try Export again.')
+                if _walks_profiles(prof):
+                    if not _switch_profile(n, gen):
+                        return fail(f'The controller didn\'t switch to profile {n}, so nothing '
+                                    'was exported. Try Export again.')
                 answered = read_group(by_bank[n])
                 # still on n? a switch DURING the read (an on-pad chord) would
                 # have the rest of this bank read from another profile
-                if state.get('profile') != n:
+                if _walks_profiles(prof) and state.get('profile') != n:
                     return fail(f'The controller changed profile while profile {n} was '
                                 'being read, so nothing was exported. Try Export again.')
                 if not answered:
@@ -311,17 +326,20 @@ def _build_lighting(vals):
     prof = ctrl.active()
     style = prof.lighting_style
     if style == 'cyclone_keyframe':
-        led_vals = {a: vals[(led.LED_BANK, a)] for b, a in vals if b == led.LED_BANK}
+        lbank = led.led_bank()
+        sels = led.selector_addrs()
+        led_vals = {a: vals[(lbank, a)] for b, a in vals if b == lbank}
         out = {
-            'active_slot': _entry(0x0000, vals[(led.LED_BANK, 0x0000)]),
+            'active_slot': _entry(sels[0], vals[(lbank, sels[0])]),
             'slots': {str(slot): _entry(led.record_addr(slot),
                                         led.stitch_record(slot, led_vals,
                                                           prof.read_chunk))
-                      for slot in LED_SLOTS},
+                      for slot in _led_slots()},
         }
         if prof.lighting_power:
-            out['power'] = {POWER_NAMES[addr]: _entry(addr, vals[(led.LED_BANK, addr)])
-                            for addr in POWER_ADDRS}
+            pnames = _power_names()
+            out['power'] = {pnames[addr]: _entry(addr, vals[(lbank, addr)])
+                            for addr in _power_addrs()}
         return out
     if style == 'simple_8k':
         return {'fields': {_LED8K_NAMES.get(addr, f'0x{addr:04x}'):
@@ -366,15 +384,18 @@ def _writes_from(data):
         for prof_s, fields in data['profiles'].items():
             for ent in fields.values():
                 writes.append((int(prof_s), int(ent['addr'], 16), list(ent['bytes'])))
+        lbank = led.led_bank()
         for ent in lighting.get('slots', {}).values():
-            writes.append((led.LED_BANK, int(ent['addr'], 16), list(ent['bytes'])))
+            writes.append((lbank, int(ent['addr'], 16), list(ent['bytes'])))
         for ent in lighting.get('power', {}).values():
-            writes.append((led.LED_BANK, int(ent['addr'], 16), list(ent['bytes'])))
+            writes.append((lbank, int(ent['addr'], 16), list(ent['bytes'])))
         for ent in lighting.get('fields', {}).values():
             writes.append((led8k.BANK, int(ent['addr'], 16), list(ent['bytes'])))
         if 'active_slot' in lighting:
             sel = lighting['active_slot']
-            writes.append((led.LED_BANK, int(sel['addr'], 16), list(sel['bytes'])))
+            writes.append((lbank, int(sel['addr'], 16), list(sel['bytes'])))
+            for extra_sel in led.selector_addrs()[1:]:
+                writes.append((lbank, extra_sel, list(sel['bytes'])))
     return writes
 
 
@@ -679,7 +700,7 @@ def apply_backup(data, on_progress=None, on_done=None):
         # verifying its bank. One that won't switch is skipped, not written blind.
         for n in prof.profile_banks:
             if n in by_bank:
-                if _switch_profile(n, gen):
+                if not _walks_profiles(prof) or _switch_profile(n, gen):
                     pending += verify_group(by_bank[n])
                 else:
                     unswitched.append(n)
