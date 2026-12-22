@@ -18,7 +18,9 @@ Column {
 
     Text {
         width: parent.width; wrapMode: Text.WordWrap
-        text: qsTranslate("UI", "Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.")
+        text: mouse.kind === "glorious"
+              ? qsTranslate("UI", "Save all three mouse profiles to one file, or put a saved file back. Restoring replaces everything on the mouse. Lighting is saved as Deadband last set it, because the mouse can't report it.")
+              : qsTranslate("UI", "Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.")
         color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
     }
     Flow {
@@ -28,7 +30,7 @@ Column {
             highlight: true
             enabled: !mouse.busy && !mouse.needsProfileSetup
             opacity: enabled ? 1 : 0.5
-            onClicked: saveDlg.openFor("G502 X")
+            onClicked: saveDlg.openFor(mouse.modelName)
         }
         PillButton {
             label: qsTranslate("UI", "Restore from file…")

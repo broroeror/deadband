@@ -58,6 +58,9 @@ The configurable models offer:
 - **Mouse profiles** — all five onboard profiles: pick which one you're editing,
   name them, switch which one the mouse runs, and restore any of them to the
   mouse's own factory copy. **Back up** the whole mouse to one file and restore it.
+- **Glorious Model D Wireless** (cable or receiver) — button remaps, 1–6 DPI
+  stages, report rate, lift-off, debounce, sleep timer, and lighting, on all three
+  onboard profiles, plus whole-mouse backup and restore.
 - **Game profiles** (Linux) — pick a controller and mouse profile per game;
   Deadband switches to them while the game runs (Steam or any program) and back
   when it closes.
@@ -106,7 +109,8 @@ can't positively identify. Fork it and customize it however you like.
 > ### ⚠️ Tested hardware
 > Everything here has been developed and verified on a **GameSir Cyclone 2**, a
 > **GameSir G7 Pro** (Amazon edition), a **GameSir G7 Pro 8K PC**, a **GameSir
-> Tarantula Pro 8K**, and a **Logitech G502 X LIGHTSPEED** mouse. Other editions
+> Tarantula Pro 8K**, a **Logitech G502 X LIGHTSPEED** mouse and a **Glorious Model
+> D Wireless** mouse. Other editions
 > listed below were verified by their owners.
 >
 > The **G7 Pro 8K PC** comes in several editions that are the same controller under
@@ -396,7 +400,8 @@ report says which mode a controller is in.
    ```
 
 To configure the **G502 X mouse**, install its rule the same way (the app's
-mouse page also shows these commands):
+mouse page also shows these commands; for the **Glorious Model D Wireless** the
+file is `70-deadband-glorious.rules`):
 
 ```sh
 sudo cp packaging/udev/70-deadband-g502x.rules /etc/udev/rules.d/
@@ -479,8 +484,8 @@ everything it does is **reversible** and stays **on your machine**. The specific
 - **Permissions.** Prefer the udev rule (per-user `uaccess`) over running as root —
   see [Running](#running). Under `sudo`, `~` is `/root`, so backups land there.
 - **Tested hardware.** Cyclone 2, G7 Pro (Amazon edition, wired `3537:10ba` and
-  dongle `3537:10bb`), G7 Pro 8K PC (Nioh edition), Tarantula Pro 8K (`3537:103d`) and the G502 X
-  are verified here. Other G7 Pro editions were verified by their owners: Shadow
+  dongle `3537:10bb`), G7 Pro 8K PC (Nioh edition), Tarantula Pro 8K (`3537:103d`), the G502 X
+  and the Glorious Model D Wireless (`258a:2012` cable, `258a:2023` receiver) are verified here. Other G7 Pro editions were verified by their owners: Shadow
   Ember (`109b`/`109c`, [@brcly](https://github.com/brcly)), Wuchang (`10a7`/`10a8`,
   [@sinchrotron](https://github.com/sinchrotron)), White Trimode (`1003`/`1004`) and
   Zenless Zone Zero (`105d`/`105e`, [@henryford](https://github.com/henryford)) and a

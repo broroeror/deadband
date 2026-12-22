@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+893"/>
         <source>Left Stick</source>
         <translation>Stick gauche</translation>
     </message>
@@ -149,7 +149,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+29"/>
         <source>Back up to file…</source>
         <translation>Sauvegarder dans un fichier…</translation>
     </message>
@@ -189,7 +189,7 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-605"/>
+        <location filename="../qml/Main.qml" line="-606"/>
         <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>Fichiers JSON (*.json)</translation>
@@ -202,7 +202,7 @@
     <message>
         <location filename="../qml/App/ButtonsPage.qml" line="+31"/>
         <location line="+231"/>
-        <location filename="../qml/App/MousePage.qml" line="+39"/>
+        <location filename="../qml/App/MousePage.qml" line="+49"/>
         <source>Default</source>
         <translation>Par défaut</translation>
     </message>
@@ -268,7 +268,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MousePage.qml" line="+65"/>
+        <location filename="../qml/App/MousePage.qml" line="+83"/>
         <source>Assign — </source>
         <translation>Affecter — </translation>
     </message>
@@ -458,6 +458,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
         <source>Brightness</source>
         <translation>Luminosité</translation>
     </message>
@@ -553,12 +554,13 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+1014"/>
+        <location filename="../qml/Main.qml" line="+1016"/>
         <source>Presets</source>
         <translation>Préréglages</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
@@ -574,6 +576,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+16"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
         <source>Speed</source>
         <translation>Vitesse</translation>
     </message>
@@ -960,8 +963,8 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+12"/>
-        <source>Your G502 X is connected, but Deadband can&apos;t access it yet.</source>
-        <translation>Votre G502 X est connectée, mais Deadband ne peut pas encore y accéder.</translation>
+        <source>Your %1 is connected, but Deadband can&apos;t access it yet.</source>
+        <translation>Votre %1 est connectée, mais Deadband ne peut pas encore y accéder.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -979,18 +982,18 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Autoriser l’accès (une fois)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>…then replug the mouse. If ratbagd holds the device, stop it first.</source>
         <translation>…puis rebranchez la souris. Si ratbagd utilise l’appareil, arrêtez-le d’abord.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-304"/>
+        <location filename="../qml/Main.qml" line="-305"/>
         <source>Retry</source>
         <translation>Réessayer</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseDpiPage.qml" line="+61"/>
+        <location filename="../qml/App/MouseDpiPage.qml" line="+71"/>
         <source>DPI stages</source>
         <translation>Paliers DPI</translation>
     </message>
@@ -1000,12 +1003,17 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation> DPI  ·  pas </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+10"/>
+        <source>Stages</source>
+        <translation>Paliers</translation>
+    </message>
+    <message>
+        <location line="+87"/>
         <source>Active</source>
         <translation>Actif</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <location filename="../qml/App/MousePage.qml" line="+11"/>
         <source>Sniper</source>
         <translation>Précision</translation>
@@ -1016,14 +1024,59 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Fréquence des rapports</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+21"/>
+        <source>Performance</source>
+        <translation>Performances</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Lift-off distance</source>
+        <translation>Distance de levée</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Low</source>
+        <translation>Basse</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>High</source>
+        <translation>Haute</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Debounce</source>
+        <translation>Anti-rebond</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Sleep after</source>
+        <translation>Veille après</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source> min</source>
+        <translation> min</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>How the DPI buttons work</source>
         <translation>Fonctionnement des boutons DPI</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Active is the DPI the mouse boots into. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change. A Sniper button drops to the Sniper stage only while it&apos;s held.</source>
         <translation>Actif est le DPI au démarrage. Les boutons DPI haut / bas / cycle parcourent les paliers ci-dessus ; utilisez des valeurs distinctes. Le niveau Précision s’active uniquement pendant le maintien du bouton.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Active is the DPI the mouse starts in. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change.</source>
+        <translation>Actif est le DPI au démarrage de la souris. Un bouton réglé sur DPI + / DPI − / Cycle DPI (onglet Boutons) parcourt les paliers ci-dessus : donnez-leur des valeurs différentes pour sentir le changement.</translation>
     </message>
     <message>
         <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
@@ -1359,14 +1412,14 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>■ Arrêter (Esc)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MousePage.qml" line="-60"/>
+        <location filename="../qml/App/MousePage.qml" line="-77"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-920"/>
+        <location filename="../qml/Main.qml" line="-926"/>
         <source>Buttons</source>
         <translation>Boutons</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+66"/>
         <source>Assign</source>
         <translation>Affecter</translation>
     </message>
@@ -1381,7 +1434,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>DPI +</source>
         <translation>DPI +</translation>
     </message>
@@ -1396,7 +1449,22 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Cycle DPI</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Scroll up</source>
+        <translation>Défiler vers le haut</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Scroll down</source>
+        <translation>Défiler vers le bas</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Profile cycle</source>
+        <translation>Cycle de profils</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Stop macros</source>
         <translation>Arrêter les macros</translation>
     </message>
@@ -1417,7 +1485,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>⌨  Choisir une touche…</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>For a multi-step macro, use the Macros tab.</source>
         <translation>Pour une macro à plusieurs étapes, utilisez l’onglet Macros.</translation>
     </message>
@@ -1491,7 +1559,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+379"/>
+        <location filename="../qml/Main.qml" line="+385"/>
         <location line="+541"/>
         <source>Configure controller</source>
         <translation>Configurer la manette</translation>
@@ -1708,7 +1776,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+759"/>
+        <location filename="../qml/Main.qml" line="+760"/>
         <source>Background</source>
         <translation>Arrière-plan</translation>
     </message>
@@ -1861,12 +1929,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1302"/>
+        <location filename="../qml/Main.qml" line="-1311"/>
         <source>this profile</source>
         <translation>ce profil</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Rebinds</source>
         <translation>Affectations</translation>
     </message>
@@ -1887,12 +1955,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+881"/>
+        <location line="+887"/>
         <source>Motion</source>
         <translation>Mouvement</translation>
     </message>
     <message>
-        <location line="-880"/>
+        <location line="-886"/>
         <source>Device</source>
         <translation>Appareil</translation>
     </message>
@@ -1903,17 +1971,17 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+854"/>
+        <location line="+860"/>
         <source>Macros</source>
         <translation>Macros</translation>
     </message>
     <message>
-        <location line="-852"/>
+        <location line="-858"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+143"/>
+        <location line="+148"/>
         <source>Theme imported</source>
         <translation>Thème importé</translation>
     </message>
@@ -2000,7 +2068,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Importer un thème</translation>
     </message>
     <message>
-        <location line="+170"/>
+        <location line="+171"/>
         <source>Release to games</source>
         <translation>Libérer pour les jeux</translation>
     </message>
@@ -2243,7 +2311,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>La configuration nécessite un accès exclusif temporaire à la manette ou au récepteur. Deadband rétablit xpad à la libération.</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+114"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
@@ -2293,7 +2361,12 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Votre bureau n’affiche pas d’icônes de notification, ces options sont donc désactivées. Sous GNOME, l’extension AppIndicator les ajoute.</translation>
     </message>
     <message>
-        <location line="-196"/>
+        <location line="+348"/>
+        <source>Mouse backup (%1)</source>
+        <translation>Sauvegarde de la souris (%1)</translation>
+    </message>
+    <message>
+        <location line="-544"/>
         <source>Game profiles</source>
         <translation>Profils de jeu</translation>
     </message>
@@ -2522,12 +2595,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Sauvegarde et restauration</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Mouse backup (G502 X)</source>
-        <translation>Sauvegarde de la souris (G502 X)</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Controller tests</source>
         <translation>Tests de la manette</translation>
     </message>
@@ -2772,7 +2840,12 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Plus de touches (F13–F24, pavé numérique)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="-39"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-40"/>
+        <source>Save all three mouse profiles to one file, or put a saved file back. Restoring replaces everything on the mouse. Lighting is saved as Deadband last set it, because the mouse can&apos;t report it.</source>
+        <translation>Enregistrez les trois profils de la souris dans un fichier, ou restaurez un fichier enregistré. La restauration remplace tout sur la souris. L&apos;éclairage est enregistré tel que Deadband l&apos;a réglé en dernier, car la souris ne peut pas l&apos;indiquer.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
         <translation>Enregistrez les cinq profils de la souris et toutes les macros dans un fichier, ou rechargez un fichier enregistré. La restauration remplace tout le contenu de la souris ; sa configuration actuelle est d’abord sauvegardée.</translation>
     </message>
@@ -2852,10 +2925,71 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Vagues rétro</translation>
     </message>
     <message>
-        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/App/ControllerPicker.qml" line="+151"/>
         <location filename="../qml/Main.qml" line="-117"/>
         <source>not supported yet</source>
         <translation>pas encore pris en charge</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <source>Glorious mode</source>
+        <translation>Mode Glorious</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Seamless breathing</source>
+        <translation>Respiration continue</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing</source>
+        <translation>Respiration</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Single colour</source>
+        <translation>Couleur unique</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing single colour</source>
+        <translation>Respiration unicolore</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tail</source>
+        <translation>Traînée</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rave</source>
+        <translation>Rave</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Wave</source>
+        <translation>Vague</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
+        <translation>Réglé en dernier par Deadband. La souris ne peut pas indiquer son éclairage : si une autre application l&apos;a modifié depuis, ceci n&apos;est peut-être plus à jour.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Deadband hasn&apos;t set this profile&apos;s lighting yet, and the mouse can&apos;t report it. Pick an effect to set it.</source>
+        <translation>Deadband n&apos;a pas encore réglé l&apos;éclairage de ce profil, et la souris ne peut pas l&apos;indiquer. Choisissez un effet pour le régler.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Effect</source>
+        <translation>Effet</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+2"/>
+        <source>Colour</source>
+        <translation>Couleur</translation>
     </message>
 </context>
 </TS>

@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+893"/>
         <source>Left Stick</source>
         <translation>Cần trái</translation>
     </message>
@@ -149,7 +149,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+29"/>
         <source>Back up to file…</source>
         <translation>Sao lưu vào tệp…</translation>
     </message>
@@ -189,7 +189,7 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-605"/>
+        <location filename="../qml/Main.qml" line="-606"/>
         <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>Tệp JSON (*.json)</translation>
@@ -202,7 +202,7 @@
     <message>
         <location filename="../qml/App/ButtonsPage.qml" line="+31"/>
         <location line="+231"/>
-        <location filename="../qml/App/MousePage.qml" line="+39"/>
+        <location filename="../qml/App/MousePage.qml" line="+49"/>
         <source>Default</source>
         <translation>Mặc định</translation>
     </message>
@@ -268,7 +268,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MousePage.qml" line="+65"/>
+        <location filename="../qml/App/MousePage.qml" line="+83"/>
         <source>Assign — </source>
         <translation>Gán — </translation>
     </message>
@@ -458,6 +458,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
         <source>Brightness</source>
         <translation>Độ sáng</translation>
     </message>
@@ -553,12 +554,13 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+1014"/>
+        <location filename="../qml/Main.qml" line="+1016"/>
         <source>Presets</source>
         <translation>Mẫu có sẵn</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
         <source>Off</source>
         <translation>Tắt</translation>
     </message>
@@ -574,6 +576,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+16"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
         <source>Speed</source>
         <translation>Tốc độ</translation>
     </message>
@@ -960,8 +963,8 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+12"/>
-        <source>Your G502 X is connected, but Deadband can&apos;t access it yet.</source>
-        <translation>G502 X đã kết nối nhưng Deadband chưa truy cập được.</translation>
+        <source>Your %1 is connected, but Deadband can&apos;t access it yet.</source>
+        <translation>%1 của bạn đã kết nối, nhưng Deadband chưa thể truy cập.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -979,18 +982,18 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Cấp quyền (một lần)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>…then replug the mouse. If ratbagd holds the device, stop it first.</source>
         <translation>…rồi cắm lại chuột. Nếu ratbagd đang giữ thiết bị, hãy dừng nó trước.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-304"/>
+        <location filename="../qml/Main.qml" line="-305"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseDpiPage.qml" line="+61"/>
+        <location filename="../qml/App/MouseDpiPage.qml" line="+71"/>
         <source>DPI stages</source>
         <translation>Mức DPI</translation>
     </message>
@@ -1000,12 +1003,17 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation> DPI  ·  bước </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+10"/>
+        <source>Stages</source>
+        <translation>Mức</translation>
+    </message>
+    <message>
+        <location line="+87"/>
         <source>Active</source>
         <translation>Đang dùng</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <location filename="../qml/App/MousePage.qml" line="+11"/>
         <source>Sniper</source>
         <translation>Ngắm chính xác</translation>
@@ -1016,14 +1024,59 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Tần số báo cáo</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+21"/>
+        <source>Performance</source>
+        <translation>Hiệu năng</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Lift-off distance</source>
+        <translation>Khoảng cách nhấc</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Low</source>
+        <translation>Thấp</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>High</source>
+        <translation>Cao</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Debounce</source>
+        <translation>Chống dội</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Sleep after</source>
+        <translation>Ngủ sau</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Never</source>
+        <translation>Không bao giờ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source> min</source>
+        <translation> phút</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>How the DPI buttons work</source>
         <translation>Cách hoạt động của nút DPI</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Active is the DPI the mouse boots into. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change. A Sniper button drops to the Sniper stage only while it&apos;s held.</source>
         <translation>Đang dùng là DPI lúc khởi động. Nút tăng/giảm/luân chuyển DPI trong thẻ Nút đổi giữa các mức trên; hãy đặt giá trị khác nhau. Nút ngắm chính xác chỉ dùng mức đó khi được giữ.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Active is the DPI the mouse starts in. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change.</source>
+        <translation>Hoạt động là DPI chuột dùng khi khởi động. Nút được gán DPI + / DPI − / Chuyển vòng DPI (ở thẻ Nút) sẽ chuyển qua các mức ở trên — hãy đặt các giá trị khác nhau để cảm nhận sự thay đổi.</translation>
     </message>
     <message>
         <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
@@ -1359,14 +1412,14 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>■ Dừng (Esc)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MousePage.qml" line="-60"/>
+        <location filename="../qml/App/MousePage.qml" line="-77"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-920"/>
+        <location filename="../qml/Main.qml" line="-926"/>
         <source>Buttons</source>
         <translation>Nút</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+66"/>
         <source>Assign</source>
         <translation>Gán</translation>
     </message>
@@ -1381,7 +1434,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Vô hiệu hóa</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>DPI +</source>
         <translation>DPI +</translation>
     </message>
@@ -1396,7 +1449,22 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Luân chuyển DPI</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Scroll up</source>
+        <translation>Cuộn lên</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Scroll down</source>
+        <translation>Cuộn xuống</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Profile cycle</source>
+        <translation>Chuyển vòng hồ sơ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Stop macros</source>
         <translation>Dừng macro</translation>
     </message>
@@ -1417,7 +1485,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>⌨  Chọn phím…</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>For a multi-step macro, use the Macros tab.</source>
         <translation>Dùng thẻ Macro cho macro nhiều bước.</translation>
     </message>
@@ -1491,7 +1559,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+379"/>
+        <location filename="../qml/Main.qml" line="+385"/>
         <location line="+541"/>
         <source>Configure controller</source>
         <translation>Cấu hình tay cầm</translation>
@@ -1708,7 +1776,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+759"/>
+        <location filename="../qml/Main.qml" line="+760"/>
         <source>Background</source>
         <translation>Nền</translation>
     </message>
@@ -1861,12 +1929,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang thử…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1302"/>
+        <location filename="../qml/Main.qml" line="-1311"/>
         <source>this profile</source>
         <translation>cấu hình này</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Rebinds</source>
         <translation>Gán nút</translation>
     </message>
@@ -1887,12 +1955,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+881"/>
+        <location line="+887"/>
         <source>Motion</source>
         <translation>Chuyển động</translation>
     </message>
     <message>
-        <location line="-880"/>
+        <location line="-886"/>
         <source>Device</source>
         <translation>Thiết bị</translation>
     </message>
@@ -1903,17 +1971,17 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+854"/>
+        <location line="+860"/>
         <source>Macros</source>
         <translation>Macro</translation>
     </message>
     <message>
-        <location line="-852"/>
+        <location line="-858"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+143"/>
+        <location line="+148"/>
         <source>Theme imported</source>
         <translation>Đã nhập chủ đề</translation>
     </message>
@@ -2000,7 +2068,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Nhập chủ đề</translation>
     </message>
     <message>
-        <location line="+170"/>
+        <location line="+171"/>
         <source>Release to games</source>
         <translation>Cho phép trò chơi sử dụng</translation>
     </message>
@@ -2243,7 +2311,7 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Cấu hình cần tạm thời độc quyền tay cầm hoặc bộ thu. Deadband khôi phục xpad khi bạn nhả thiết bị.</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+114"/>
         <source>Settings</source>
         <translation>Cài đặt</translation>
     </message>
@@ -2293,7 +2361,12 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Môi trường của bạn không hiển thị biểu tượng khay, nên các tùy chọn này bị tắt. Trên GNOME, tiện ích AppIndicator sẽ thêm chúng.</translation>
     </message>
     <message>
-        <location line="-196"/>
+        <location line="+348"/>
+        <source>Mouse backup (%1)</source>
+        <translation>Sao lưu chuột (%1)</translation>
+    </message>
+    <message>
+        <location line="-544"/>
         <source>Game profiles</source>
         <translation>Cấu hình theo trò chơi</translation>
     </message>
@@ -2522,12 +2595,7 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Sao lưu và khôi phục</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Mouse backup (G502 X)</source>
-        <translation>Sao lưu chuột (G502 X)</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Controller tests</source>
         <translation>Kiểm tra tay cầm</translation>
     </message>
@@ -2772,7 +2840,12 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Thêm phím (F13–F24, bàn phím số)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="-39"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-40"/>
+        <source>Save all three mouse profiles to one file, or put a saved file back. Restoring replaces everything on the mouse. Lighting is saved as Deadband last set it, because the mouse can&apos;t report it.</source>
+        <translation>Lưu cả ba hồ sơ chuột vào một tệp, hoặc khôi phục tệp đã lưu. Khôi phục sẽ thay thế mọi thứ trên chuột. Đèn được lưu theo lần cuối Deadband đặt, vì chuột không thể báo lại.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
         <translation>Lưu cả năm cấu hình chuột và mọi macro vào một tệp, hoặc nạp lại tệp đã lưu. Khôi phục sẽ thay thế mọi thứ trên chuột; thiết lập hiện tại được lưu trước.</translation>
     </message>
@@ -2852,10 +2925,71 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Sóng retro</translation>
     </message>
     <message>
-        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/App/ControllerPicker.qml" line="+151"/>
         <location filename="../qml/Main.qml" line="-117"/>
         <source>not supported yet</source>
         <translation>chưa được hỗ trợ</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <source>Glorious mode</source>
+        <translation>Chế độ Glorious</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Seamless breathing</source>
+        <translation>Thở liền mạch</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing</source>
+        <translation>Thở</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Single colour</source>
+        <translation>Một màu</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing single colour</source>
+        <translation>Thở một màu</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tail</source>
+        <translation>Vệt đuôi</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rave</source>
+        <translation>Rave</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Wave</source>
+        <translation>Sóng</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
+        <translation>Lần cuối do Deadband đặt. Chuột không thể báo lại đèn, nên nếu ứng dụng khác đã đổi sau đó, thông tin này có thể không còn đúng.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Deadband hasn&apos;t set this profile&apos;s lighting yet, and the mouse can&apos;t report it. Pick an effect to set it.</source>
+        <translation>Deadband chưa đặt đèn cho hồ sơ này, và chuột không thể báo lại. Hãy chọn một hiệu ứng để đặt.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Effect</source>
+        <translation>Hiệu ứng</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+2"/>
+        <source>Colour</source>
+        <translation>Màu</translation>
     </message>
 </context>
 </TS>

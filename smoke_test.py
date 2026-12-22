@@ -44,7 +44,7 @@ def _slot_signature_mismatches():
     nothing (issue #6). Static, no device or GUI needed."""
     import ast
     out = []
-    for path in ('bridge.py', 'mouse_bridge.py'):
+    for path in ('bridge.py', 'mouse_bridge.py', 'glorious_bridge.py', 'mouse_hub.py'):
         full = os.path.join(HERE, path)
         if not os.path.exists(full):
             continue
@@ -217,8 +217,12 @@ def _qml_missing_bridge_members():
     import re
     from bridge import GamesirBridge
     from mouse_bridge import MouseBridge
-    classes = {'bridge': GamesirBridge, 'mouse': MouseBridge}
-    pat = re.compile(r'\b(bridge|mouse)\.([A-Za-z_]\w*)')
+    from glorious_bridge import GloriousBridge
+    from mouse_hub import MouseHub
+    # `mouse` is whichever mouse is shown, so every mouse backend must have it.
+    classes = {'bridge': [GamesirBridge], 'mouse': [MouseBridge, GloriousBridge],
+               'mouseHub': [MouseHub]}
+    pat = re.compile(r'\b(bridge|mouseHub|mouse)\.([A-Za-z_]\w*)')
     missing = {}
     for root, _dirs, files in os.walk(os.path.join(HERE, 'qml')):
         for name in files:
@@ -228,8 +232,10 @@ def _qml_missing_bridge_members():
             for i, line in enumerate(open(path, encoding='utf-8'), 1):
                 code = line.split('//', 1)[0]
                 for obj, member in pat.findall(code):
-                    if not hasattr(classes[obj], member):
-                        missing.setdefault(f'{obj}.{member}', f'{os.path.relpath(path, HERE)}:{i}')
+                    for cls in classes[obj]:
+                        if not hasattr(cls, member):
+                            missing.setdefault(f'{obj}.{member} ({cls.__name__})',
+                                               f'{os.path.relpath(path, HERE)}:{i}')
     return [f'{k} (first used at {v})' for k, v in sorted(missing.items())]
 
 

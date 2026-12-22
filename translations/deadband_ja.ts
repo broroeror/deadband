@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+893"/>
         <source>Left Stick</source>
         <translation>左スティック</translation>
     </message>
@@ -149,7 +149,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+29"/>
         <source>Back up to file…</source>
         <translation>ファイルにバックアップ…</translation>
     </message>
@@ -189,7 +189,7 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-605"/>
+        <location filename="../qml/Main.qml" line="-606"/>
         <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>JSON ファイル (*.json)</translation>
@@ -202,7 +202,7 @@
     <message>
         <location filename="../qml/App/ButtonsPage.qml" line="+31"/>
         <location line="+231"/>
-        <location filename="../qml/App/MousePage.qml" line="+39"/>
+        <location filename="../qml/App/MousePage.qml" line="+49"/>
         <source>Default</source>
         <translation>デフォルト</translation>
     </message>
@@ -268,7 +268,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MousePage.qml" line="+65"/>
+        <location filename="../qml/App/MousePage.qml" line="+83"/>
         <source>Assign — </source>
         <translation>割り当て — </translation>
     </message>
@@ -458,6 +458,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
         <source>Brightness</source>
         <translation>明るさ</translation>
     </message>
@@ -553,12 +554,13 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+1014"/>
+        <location filename="../qml/Main.qml" line="+1016"/>
         <source>Presets</source>
         <translation>プリセット</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
         <source>Off</source>
         <translation>オフ</translation>
     </message>
@@ -574,6 +576,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+16"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
         <source>Speed</source>
         <translation>速度</translation>
     </message>
@@ -960,8 +963,8 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+12"/>
-        <source>Your G502 X is connected, but Deadband can&apos;t access it yet.</source>
-        <translation>G502 X は接続されていますが、Deadband はまだアクセスできません。</translation>
+        <source>Your %1 is connected, but Deadband can&apos;t access it yet.</source>
+        <translation>%1 は接続されていますが、Deadband はまだアクセスできません。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -979,18 +982,18 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>アクセスを許可（初回のみ）</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>…then replug the mouse. If ratbagd holds the device, stop it first.</source>
         <translation>…その後マウスを挿し直してください。ratbagd が使用中の場合は先に停止してください。</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-304"/>
+        <location filename="../qml/Main.qml" line="-305"/>
         <source>Retry</source>
         <translation>再試行</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseDpiPage.qml" line="+61"/>
+        <location filename="../qml/App/MouseDpiPage.qml" line="+71"/>
         <source>DPI stages</source>
         <translation>DPI 段階</translation>
     </message>
@@ -1000,12 +1003,17 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation> DPI  ·  ステップ </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+10"/>
+        <source>Stages</source>
+        <translation>段階</translation>
+    </message>
+    <message>
+        <location line="+87"/>
         <source>Active</source>
         <translation>アクティブ</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <location filename="../qml/App/MousePage.qml" line="+11"/>
         <source>Sniper</source>
         <translation>スナイパー</translation>
@@ -1016,14 +1024,59 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>レポートレート</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+21"/>
+        <source>Performance</source>
+        <translation>パフォーマンス</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Lift-off distance</source>
+        <translation>リフトオフ距離</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Low</source>
+        <translation>低</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>High</source>
+        <translation>高</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Debounce</source>
+        <translation>デバウンス</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Sleep after</source>
+        <translation>スリープまで</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Never</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source> min</source>
+        <translation> 分</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>How the DPI buttons work</source>
         <translation>DPI ボタンの動作</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Active is the DPI the mouse boots into. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change. A Sniper button drops to the Sniper stage only while it&apos;s held.</source>
         <translation>「アクティブ」は起動時の DPI です。DPI アップ／ダウン／切り替えボタンで上の段階を切り替えます。変化が分かるよう異なる値を設定してください。スナイパーはボタンを長押ししている間だけ有効です。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Active is the DPI the mouse starts in. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change.</source>
+        <translation>アクティブはマウス起動時の DPI です。DPI アップ / DPI ダウン / DPI サイクル（ボタンタブ）を割り当てたボタンで上の段階を切り替えます。違いを感じられるよう、それぞれ異なる値にしてください。</translation>
     </message>
     <message>
         <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
@@ -1359,14 +1412,14 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>■ 停止 (Esc)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MousePage.qml" line="-60"/>
+        <location filename="../qml/App/MousePage.qml" line="-77"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-920"/>
+        <location filename="../qml/Main.qml" line="-926"/>
         <source>Buttons</source>
         <translation>ボタン</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+66"/>
         <source>Assign</source>
         <translation>割り当て</translation>
     </message>
@@ -1381,7 +1434,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>無効</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>DPI +</source>
         <translation>DPI ＋</translation>
     </message>
@@ -1396,7 +1449,22 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>DPI 切り替え</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Scroll up</source>
+        <translation>上スクロール</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Scroll down</source>
+        <translation>下スクロール</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Profile cycle</source>
+        <translation>プロファイル切り替え</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Stop macros</source>
         <translation>マクロを停止</translation>
     </message>
@@ -1417,7 +1485,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>⌨  キーを選択…</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>For a multi-step macro, use the Macros tab.</source>
         <translation>複数ステップのマクロは「マクロ」タブで設定してください。</translation>
     </message>
@@ -1491,7 +1559,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+379"/>
+        <location filename="../qml/Main.qml" line="+385"/>
         <location line="+541"/>
         <source>Configure controller</source>
         <translation>コントローラーを設定</translation>
@@ -1708,7 +1776,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+759"/>
+        <location filename="../qml/Main.qml" line="+760"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
@@ -1861,12 +1929,12 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テスト中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1302"/>
+        <location filename="../qml/Main.qml" line="-1311"/>
         <source>this profile</source>
         <translation>このプロファイル</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Rebinds</source>
         <translation>ボタン割り当て</translation>
     </message>
@@ -1887,12 +1955,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+881"/>
+        <location line="+887"/>
         <source>Motion</source>
         <translation>モーション</translation>
     </message>
     <message>
-        <location line="-880"/>
+        <location line="-886"/>
         <source>Device</source>
         <translation>デバイス</translation>
     </message>
@@ -1903,17 +1971,17 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+854"/>
+        <location line="+860"/>
         <source>Macros</source>
         <translation>マクロ</translation>
     </message>
     <message>
-        <location line="-852"/>
+        <location line="-858"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+143"/>
+        <location line="+148"/>
         <source>Theme imported</source>
         <translation>テーマをインポートしました</translation>
     </message>
@@ -2000,7 +2068,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テーマをインポート</translation>
     </message>
     <message>
-        <location line="+170"/>
+        <location line="+171"/>
         <source>Release to games</source>
         <translation>ゲームに解放</translation>
     </message>
@@ -2243,7 +2311,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>設定にはコントローラーまたはレシーバーへの一時的な排他アクセスが必要です。解放すると Deadband が xpad を復元します。</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+114"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
@@ -2293,7 +2361,12 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>お使いのデスクトップはトレイアイコンを表示しないため、これらは無効です。GNOME では AppIndicator 拡張機能で表示できます。</translation>
     </message>
     <message>
-        <location line="-196"/>
+        <location line="+348"/>
+        <source>Mouse backup (%1)</source>
+        <translation>マウスのバックアップ（%1）</translation>
+    </message>
+    <message>
+        <location line="-544"/>
         <source>Game profiles</source>
         <translation>ゲーム別プロファイル</translation>
     </message>
@@ -2522,12 +2595,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>バックアップと復元</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Mouse backup (G502 X)</source>
-        <translation>マウスのバックアップ (G502 X)</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Controller tests</source>
         <translation>コントローラーテスト</translation>
     </message>
@@ -2772,7 +2840,12 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>その他のキー（F13～F24、テンキー）</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="-39"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-40"/>
+        <source>Save all three mouse profiles to one file, or put a saved file back. Restoring replaces everything on the mouse. Lighting is saved as Deadband last set it, because the mouse can&apos;t report it.</source>
+        <translation>マウスの 3 つのプロファイルをすべて 1 つのファイルに保存するか、保存したファイルを戻します。復元するとマウスの設定はすべて置き換わります。マウスはライティングを報告できないため、ライティングは Deadband が最後に設定した内容で保存されます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
         <translation>マウスの5つのプロファイルとすべてのマクロを1つのファイルに保存するか、保存したファイルから戻します。復元するとマウスの内容はすべて置き換えられます。現在の設定は先に保存されます。</translation>
     </message>
@@ -2852,10 +2925,71 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>レトロウェーブ</translation>
     </message>
     <message>
-        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/App/ControllerPicker.qml" line="+151"/>
         <location filename="../qml/Main.qml" line="-117"/>
         <source>not supported yet</source>
         <translation>未対応</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <source>Glorious mode</source>
+        <translation>Glorious モード</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Seamless breathing</source>
+        <translation>シームレス呼吸</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing</source>
+        <translation>呼吸</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Single colour</source>
+        <translation>単色</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing single colour</source>
+        <translation>単色呼吸</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tail</source>
+        <translation>テール</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rave</source>
+        <translation>レイブ</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Wave</source>
+        <translation>ウェーブ</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
+        <translation>Deadband が最後に設定した内容です。マウスはライティングを報告できないため、その後ほかのアプリで変更された場合は最新でない可能性があります。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Deadband hasn&apos;t set this profile&apos;s lighting yet, and the mouse can&apos;t report it. Pick an effect to set it.</source>
+        <translation>Deadband はまだこのプロファイルのライティングを設定しておらず、マウスもそれを報告できません。エフェクトを選んで設定してください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Effect</source>
+        <translation>エフェクト</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+2"/>
+        <source>Colour</source>
+        <translation>色</translation>
     </message>
 </context>
 </TS>

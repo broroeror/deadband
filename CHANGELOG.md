@@ -7,6 +7,17 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 
 ## [Unreleased]
 
+### Added
+- **Glorious Model D Wireless support**, over its cable or wireless receiver.
+  Buttons, one to six DPI stages, report rate, lift-off distance, debounce, sleep
+  timer and lighting on all three onboard profiles, whole-mouse backup and
+  restore, and Game profiles switching. Every write is read back to confirm it.
+  The mouse can't report its lighting, so the Lights page shows what Deadband
+  last set and says so. Thanks to the MIT-licensed mxw and MausMakro projects,
+  whose notes on this mouse's protocol helped.
+- **More than one mouse.** With a G502 X and a Model D both connected, the device
+  menu lists both and the mouse pages follow the one you pick.
+
 ### Fixed
 - **"Keep running in the tray" no longer turns itself off.** The setting was
   saved under a group name Qt treats specially in settings files, so every new
