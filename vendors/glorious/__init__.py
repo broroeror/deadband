@@ -1,7 +1,9 @@
 """Glorious wireless mice (Model D Wireless and its family).
 
-Status: the protocol module, the read-only probe and the backup are tested
-on a Model D Wireless over the cable; single-setting writes are being tested.
+Status: tested on a Model D Wireless over the cable and the receiver:
+reading every setting, backup and restore, and single-setting writes with
+read-back (DPI, colours, poll rate, lift-off, sleep, debounce, buttons,
+profile switching). Lighting writes work but cannot be read back. No UI yet.
 
 The message layout comes from two MIT-licensed projects, mxw by korkje
 (https://github.com/korkje/mxw) and MausMakro by dr89mh

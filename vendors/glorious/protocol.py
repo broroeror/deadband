@@ -116,7 +116,7 @@ class Link:
             raise WriteRefused(f'command {cls:02x}/{cmd:02x} writes; this link is read-only')
         frame = build(cls, cmd, args, size, target)
         self.dev.send_feature_report(frame)
-        reply = None
+        reply = mismatched = None
         for i in range(tries):
             self._sleep(self.wait if i == 0 else 0.04)
             reply = parse(self.dev.get_feature_report(0, REPORT_LEN))
@@ -124,9 +124,11 @@ class Link:
             if st == STATUS_BUSY:
                 continue
             if (reply['cls'], reply['cmd']) != (cls, cmd):
-                raise ReplyMismatch(
-                    f'reply was for {reply["cls"]:02x}/{reply["cmd"]:02x}, not {cls:02x}/{cmd:02x} '
-                    '(is another program using the mouse?)', st)
+                # Over the receiver the mouse also sends things on its own
+                # (battery updates), which can take the answer's place: ask again.
+                mismatched = reply
+                self.dev.send_feature_report(frame)
+                continue
             if st == STATUS_OK:
                 return reply['data']
             if st == STATUS_FAILED:
@@ -135,6 +137,10 @@ class Link:
             if st == STATUS_NO_MOUSE:
                 raise NoMouse(f'{cls:02x}/{cmd:02x}: {STATUS_NAMES[st]}', st)
             raise GloriousError(f'{cls:02x}/{cmd:02x}: {STATUS_NAMES.get(st, f"status 0x{st:02x}")}', st)
+        if mismatched is not None and (reply['cls'], reply['cmd']) != (cls, cmd):
+            raise ReplyMismatch(
+                f'answers kept coming for {reply["cls"]:02x}/{reply["cmd"]:02x}, not {cls:02x}/{cmd:02x} '
+                '(is another program using the mouse?)', reply['status'])
         raise GloriousError(f'{cls:02x}/{cmd:02x}: no "ok" after {tries} tries',
                             reply['status'] if reply else None)
 

@@ -116,6 +116,18 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(protocol.GloriousError):
             link(FakeModelD()).read('led_effect', 1, 0xff)
 
+    def test_one_stray_answer_is_asked_again(self):
+        m = FakeModelD()
+        real_get = m.get_feature_report
+        stray = [True]
+
+        def get(rid, n):
+            if stray and stray.pop():
+                return list(bytes([0, protocol.STATUS_OK, 0, 2, 2, 0x00, 0x83, 1, 100]) + bytes(56))
+            return real_get(rid, n)
+        m.get_feature_report = get
+        self.assertEqual(bytes(link(m).read('poll'))[0], 1)
+
     def test_mismatched_reply(self):
         m = FakeModelD()
         l = link(m)
