@@ -63,7 +63,8 @@ class Session:
 
     def ask_user(self, question):
         while True:
-            a = self.answer(f'{question} [y/n] ').strip().lower()
+            # the button test types 'a' into this same prompt: ignore those
+            a = self.answer(f'{question} [y/n] ').strip().lower().lstrip('a ')
             if a in ('y', 'n'):
                 self.log.append(f'{question} -> {a}')
                 return a == 'y'
@@ -142,8 +143,8 @@ class Session:
                      f'= {models.describe_function(got)}')
             results['button_readback'] = got == TYPE_A
             results['button_felt'] = self.ask_user(
-                'Click into this window, then press the FRONT side button (the one nearer the '
-                'wheel) a couple of times. Did it type the letter a?')
+                'Press the FRONT side button (the side button nearer the front of the mouse) a '
+                'couple of times. Did it type the letter a here?')
             self.set_button(FRONT_SIDE, orig['front'])
             got = self.button(LIVE, FRONT_SIDE)
             self.say(f'put the button back: mouse reports {got.hex(" ")}')

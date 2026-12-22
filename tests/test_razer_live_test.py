@@ -54,7 +54,7 @@ class LiveTest(unittest.TestCase):
     def test_pass_writes_only_live_and_restores(self):
         m = StatefulMouse()
         before = (dict(m.dpi), dict(m.bright), dict(m.btn))
-        res = session(m, ['y'] * 6).run()
+        res = session(m, ['y', 'y', 'y', 'y', 'aaay', 'y']).run()   # 'aaa' typed by the remapped button
         self.assertTrue(all(res.values()), res)
         writes = [(c, a) for c, a in m.sent if not protocol.is_read(c)]
         self.assertTrue(writes)
