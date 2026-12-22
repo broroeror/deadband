@@ -13,7 +13,8 @@ Item {
     id: page
 
     property int sec: 0                                   // 0 = Aim, 1 = Tilt
-    readonly property string section: sec === 0 ? qsTranslate("UI", "Aim") : qsTranslate("UI", "Tilt")
+    // The bridge looks up these keys in motion.sections(). Only translate the labels.
+    readonly property string section: sec === 0 ? "Aim" : "Tilt"
     property var aim: ({})
     property var tilt: ({})
     readonly property var cur: sec === 0 ? aim : tilt
@@ -140,7 +141,7 @@ Item {
                     delegate: PillButton {
                         required property string modelData
                         required property int index
-                        label: qsTranslate("UI", modelData)
+                        label: modelData
                         highlight: page.sec === index
                         onClicked: page.sec = index
                     }

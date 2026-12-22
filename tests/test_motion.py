@@ -400,6 +400,31 @@ class MotionTests(unittest.TestCase):
             self.assertTrue(done.wait(1))
         self.assertTrue(result[0][0], result)
 
+    def test_translated_motion_page_stages_aim_and_tilt_separately(self):
+        from PySide6.QtCore import QTranslator
+        from i18n import CATALOGS
+        translator = QTranslator()
+        self.assertTrue(translator.load(str(CATALOGS / 'deadband_fr.qm')))
+        self.assertTrue(self.app.installTranslator(translator))
+        self.addCleanup(self.app.removeTranslator, translator)
+
+        root = Path(__file__).resolve().parents[1]
+        engine = QQmlApplicationEngine()
+        engine.addImportPath(str(root / 'qml'))
+        engine.rootContext().setContextProperty('bridge', self.bridge)
+        engine.load(QUrl.fromLocalFile(str(root / 'qml/App/MotionPage.qml')))
+        self.assertTrue(engine.rootObjects())
+        page = engine.rootObjects()[0]
+        page.setVal('xy_scale', 40)
+        page.setProperty('sec', 1)
+        page.setVal('xy_scale', 60)
+
+        self.assertEqual(self.bridge.pendingCount, 2)
+        self.assertEqual(self.bridge.motionAim['xy_scale'], 40)
+        self.assertEqual(self.bridge.motionTilt['xy_scale'], 60)
+        page.deleteLater()
+        engine.deleteLater()
+
     def test_motion_page_loads_for_g7_and_exposes_both_sections(self):
         engine = QQmlApplicationEngine()
         root = Path(__file__).resolve().parents[1]
