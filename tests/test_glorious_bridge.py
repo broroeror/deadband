@@ -11,6 +11,7 @@ from PySide6.QtCore import QSettings
 from PySide6.QtGui import QGuiApplication
 
 from vendors.glorious import protocol
+from vendors.glorious import macros as gm
 from tests.test_glorious_protocol import FakeModelD
 import glorious_bridge as gb
 
@@ -202,6 +203,71 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(b.bindings['4'], 'Back')
         self.assertTrue(any(l[2] == 3 for l in h.mouse.lights))   # the remembered lighting went back
         self.assertEqual(b.lights['effect'], 3)
+
+    def test_macro_write_read_back_and_reopen(self):
+        h = Harness()
+        b = h.bridge()
+        mdef = {'steps': [{'t': 'key', 'combo': 'ctrl+c', 'hold': 20, 'delay': 300},
+                          {'t': 'click', 'button': 1, 'hold': 600, 'delay': 0}],
+                'mode': 'hold', 'speed': 1.0}
+        b.stageMacro(5, json.dumps(mdef))
+        self.assertEqual(b.pendingCount, 1)
+        self.assertTrue(b.pending['default:5'].startswith('Macro: ctrl+c'))
+        self.assertEqual(b.stagedMacro(5)['mode'], 'hold')
+        b.apply(); settle(b)
+        self.assertTrue(b.applyStatus.startswith('✓'), b.applyStatus)
+        self.assertEqual(b.pendingCount, 0)
+        slot = gm.slot_for(1, 5)
+        self.assertEqual(h.mouse.macros[slot], gm.build(mdef))
+        self.assertEqual(b.bindings['5'], 'Macro')
+        saved = b.savedMacro(5)
+        self.assertEqual(saved['mode'], 'hold')
+        self.assertEqual([s['t'] for s in saved['steps']], ['key', 'click'])
+        self.assertEqual(saved['steps'][0]['combo'], 'ctrl+c')
+        self.assertEqual(saved['steps'][1]['hold'], 600)
+        # profile 2's Forward is untouched, and has no macro
+        self.assertEqual(b.savedMacro(4), {})
+        # a long macro spans several pieces
+        long = {'steps': [{'t': 'text', 'text': 'hello world, this is long', 'delay': 0}], 'mode': 'once'}
+        b.stageMacro(4, json.dumps(long)); b.apply(); settle(b)
+        self.assertTrue(b.applyStatus.startswith('✓'), b.applyStatus)
+        self.assertGreater(len(h.mouse.macros[gm.slot_for(1, 4)]), 51)
+        # a plain binding frees Deadband's slot
+        b.stage('default', 5, 'mouse:5'); b.apply(); settle(b)
+        self.assertNotIn(slot, h.mouse.macros)
+        self.assertEqual(b.savedMacro(5), {})
+
+    def test_macro_refuses_what_the_mouse_cannot_do(self):
+        h = Harness()
+        b = h.bridge()
+        b.stageMacro(5, json.dumps({'steps': [{'t': 'scroll', 'delta': 1}], 'mode': 'once'}))
+        b.stageMacro(5, json.dumps({'steps': [{'t': 'key', 'combo': 'a'}], 'mode': 'pctoggle'}))
+        b.stageMacro(1, json.dumps({'steps': [{'t': 'key', 'combo': 'a'}], 'mode': 'once'}))  # left button
+        self.assertEqual(b.pendingCount, 0)
+        self.assertIn('bad macro', b.status)
+
+    def test_foreign_macro_is_left_alone(self):
+        h = Harness()
+        h.mouse.macros[2] = bytes([1, 3, 0x20, 50, 1, 0])          # two buttons at once (MausMakro)
+        h.mouse.store[('button', 1, 5)] = bytes([1, 5, 0]) + gm.button_record('once', 2)
+        b = h.bridge()
+        self.assertEqual(b.savedMacro(5), {'unreadable': True})
+        b.stage('default', 5, 'mouse:5'); b.apply(); settle(b)
+        self.assertIn(2, h.mouse.macros)                            # not Deadband's slot: kept
+
+    def test_backup_includes_macros(self):
+        h = Harness()
+        b = h.bridge()
+        mdef = {'steps': [{'t': 'key', 'combo': 'b', 'hold': 10, 'delay': 0}], 'mode': 'once'}
+        b.stageMacro(20, json.dumps(mdef)); b.apply(); settle(b)
+        path = os.path.join(h.tmp.name, 'm.json')
+        b.exportBackup(path); settle(b)
+        data = json.load(open(path))
+        slot = str(gm.slot_for(1, 20))
+        self.assertIn(slot, data['macros'])
+        h.mouse.macros.pop(int(slot))
+        b.importBackup(path); settle(b); settle(b)
+        self.assertEqual(h.mouse.macros[int(slot)], gm.build(mdef))
 
     def test_receiver_stray_answers_and_busy(self):
         h = Harness(pid=0x2023, busy_first=2)

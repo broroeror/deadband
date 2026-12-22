@@ -26,6 +26,7 @@ class FakeModelD:
                 self.store[('button', p, b)] = bytes([p, b, 0, *fn, 0, 0, 0, 0])
         self.lights = []
         self.sent = []
+        self.macros = {1: b''}            # slot -> bytes; slot 1 exists but is empty, like the real mouse
         self.busy_first, self.fail_first, self.no_mouse = busy_first, fail_first, no_mouse
         self._answer = None
 
@@ -48,6 +49,8 @@ class FakeModelD:
             data = bytes.fromhex('00030800201200')
         elif (cls, cmd) == models.BATTERY:
             data = bytes([1, 100])
+        elif cls == 0x04:
+            st, data = self._macro(cmd, args, size)
         else:
             name = next((n for n, (c, i, _) in models.SETTINGS.items() if c == cls and i == cmd & 0x7f), None)
             if name is None:
@@ -64,6 +67,35 @@ class FakeModelD:
                 old = self.store[key]
                 self.store[key] = bytes(args[:size]) + old[size:]
         self._answer = bytes([0, st, 0, frame[3], size, cls, cmd]) + data.ljust(58, b'\0')
+
+    def _macro(self, cmd, args, size):
+        slot = args[0] << 8 | args[1]
+        ok = protocol.STATUS_OK
+        if cmd == 0x02:                                   # clear
+            self.macros.pop(slot, None)
+            return ok, bytes(58)
+        if cmd == 0x01:                                   # length
+            n = args[4] << 8 | args[5]
+            self.macros[slot] = bytes(n)
+            return ok, bytes(58)
+        if cmd == 0x03:                                   # a piece of data
+            off, count = args[4] << 8 | args[5], args[6]
+            cur = bytearray(self.macros.get(slot, b''))
+            piece = bytes(args[7:7 + count])
+            end = min(len(cur), off + count)
+            cur[off:end] = piece[:end - off]
+            self.macros[slot] = bytes(cur)
+            return ok, bytes(58)
+        if slot not in self.macros:
+            return protocol.STATUS_FAILED, bytes(58)       # an empty slot
+        if cmd == 0x81:
+            n = len(self.macros[slot])
+            return ok, bytes([args[0], args[1], 0, 0, n >> 8, n & 0xff]).ljust(58, b'\0')
+        if cmd == 0x83:
+            off = args[4] << 8 | args[5]
+            d = self.macros[slot][off:off + 51].ljust(51, b'\xff')
+            return ok, bytes([args[0], args[1], 0, 0, args[4], args[5], 0x33]) + d
+        return protocol.STATUS_UNSUPPORTED, bytes(58)
 
     def get_feature_report(self, rid, n):
         if self.busy_first:

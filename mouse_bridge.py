@@ -372,6 +372,23 @@ class MouseBridge(QObject):
     def hasMacros(self):
         return True
 
+    @Property('QVariantList', constant=True)
+    def macroModes(self):
+        return ['once', 'hold', 'toggle', 'pctoggle']
+
+    @Property('QVariantList', constant=True)
+    def macroStepTypes(self):
+        return ['key', 'click', 'scroll', 'media', 'text']
+
+    @Property(bool, constant=True)
+    def macroToggleNeedsStop(self):
+        # the G502 X can't stop a repeating macro from the button that started it
+        return True
+
+    @Property('QVariantList', constant=True)
+    def macroButtonGroups(self):
+        return self.buttonGroups
+
     @Property(bool, constant=True)
     def canRename(self):
         return True

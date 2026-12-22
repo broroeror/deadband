@@ -29,6 +29,7 @@ if _LOGI not in sys.path:                      # macros.py imports its siblings 
     sys.path.insert(0, _LOGI)
 
 from vendors.glorious import models, probe, protocol, restore   # noqa: E402
+from vendors.glorious import macros as gmacros                  # noqa: E402
 from vendors.logitech import macros as keymap                   # noqa: E402
 
 BUTTON_NAMES = {1: 'Left Click', 2: 'Right Click', 3: 'Wheel Click', 4: 'Back',
@@ -130,6 +131,8 @@ def label_for_record(rec):
         return 'Battery Level'
     if rec[0] == 0x00:
         return 'Disabled'
+    if gmacros.record_macro(rec):
+        return 'Macro'
     return models.describe_function(rec)
 
 
@@ -169,7 +172,8 @@ class GloriousBridge(QObject):
         self._pending = {}           # 'default:<id>' -> spec
         self._pending_sensor = {}    # 'dpi:<i>' / 'dpi_default' / 'dpi_count' / 'report_rate' / 'lift_off' / 'debounce' / 'sleep'
         self._pending_lights = None  # {'effect', 'speed', 'color', 'brightness'}
-        self._applying = ({}, {}, None)
+        self._pending_macros = {}    # button -> the editor's macro {'steps', 'mode', 'speed'}
+        self._applying = ({}, {}, None, {})
         self._io = threading.Lock()
         self._readDone.connect(self._on_read)
         self._writeDone.connect(self._on_write)
@@ -234,6 +238,12 @@ class GloriousBridge(QObject):
         st['dpi_colors'] = ['#' + c[1 + 3 * i:4 + 3 * i].hex() for i in range(MAX_STAGES)]
         st['debounce'] = bytes(g.read('debounce', p))[1]
         st['buttons'] = {str(b): bytes(g.read('button', p, b))[3:10].hex() for b in BUTTON_NAMES}
+        st['macros'] = {}
+        for b, rec in st['buttons'].items():
+            m = gmacros.record_macro(bytes.fromhex(rec))
+            if m:
+                data = gmacros.read_slot(g, m[1])
+                st['macros'][b] = {'mode': m[0], 'slot': m[1], 'data': data.hex() if data is not None else None}
         return st
 
     def _read_worker(self, profile):
@@ -271,8 +281,9 @@ class GloriousBridge(QObject):
             self._active = st['active']
             if not self._selected:
                 self._selected = self._active
-        elif self._pending or self._pending_sensor or self._pending_lights:
+        elif self._has_pending():
             self._pending, self._pending_sensor, self._pending_lights = {}, {}, None
+            self._pending_macros = {}
             self.pendingChanged.emit()
         if self._apply_status == 'Reading profile…':
             self._set_apply('')
@@ -300,7 +311,7 @@ class GloriousBridge(QObject):
         self._set_apply(msg)
 
     def _has_pending(self):
-        return bool(self._pending or self._pending_sensor or self._pending_lights)
+        return bool(self._pending or self._pending_sensor or self._pending_lights or self._pending_macros)
 
     # ------------------------------------------------------------ capabilities
     @Property(str, constant=True)
@@ -321,7 +332,26 @@ class GloriousBridge(QObject):
 
     @Property(bool, constant=True)
     def hasMacros(self):
+        return True
+
+    @Property('QVariantList', constant=True)
+    def macroModes(self):
+        return list(gmacros.MODES)
+
+    @Property('QVariantList', constant=True)
+    def macroStepTypes(self):
+        return ['key', 'click', 'text']
+
+    @Property(bool, constant=True)
+    def macroToggleNeedsStop(self):
         return False
+
+    @Property('QVariantList', constant=True)
+    def macroButtonGroups(self):
+        # not the left button: a macro there would leave nothing to click with
+        groups = [('Thumb', [5, 4]), ('Clicks', [3, 2]), ('DPI', [0x14])]
+        return [{'group': g, 'buttons': [{'index': i, 'name': BUTTON_NAMES[i]} for i in ids]}
+                for g, ids in groups]
 
     @Property(bool, constant=True)
     def canRename(self):
@@ -505,7 +535,8 @@ class GloriousBridge(QObject):
 
     @Property(int, notify=pendingChanged)
     def pendingCount(self):
-        return len(self._pending) + len(self._pending_sensor) + (1 if self._pending_lights else 0)
+        return (len(self._pending) + len(self._pending_sensor) + len(self._pending_macros)
+                + (1 if self._pending_lights else 0))
 
     @Property('QVariantMap', notify=pendingChanged)
     def pending(self):
@@ -515,7 +546,18 @@ class GloriousBridge(QObject):
                 out[key] = label_for_record(record_for_spec(spec))
             except ValueError:
                 out[key] = spec
+        for b, mdef in self._pending_macros.items():
+            out[f'default:{b}'] = 'Macro: ' + self._macro_summary(mdef)
         return out
+
+    @staticmethod
+    def _macro_summary(mdef):
+        steps = mdef.get('steps', [])
+        first = steps[0] if steps else {}
+        what = (first.get('combo') or first.get('text') or
+                {1: 'Left Click', 2: 'Right Click', 3: 'Middle Click', 4: 'Back', 5: 'Forward'}.get(first.get('button'), ''))
+        more = f' +{len(steps) - 1}' if len(steps) > 1 else ''
+        return f'{what}{more}'.strip() or 'macro'
 
     @Property('QVariantMap', notify=pendingChanged)
     def pendingSensor(self):
@@ -540,6 +582,9 @@ class GloriousBridge(QObject):
                 name, fmt = names.get(key, (key, str))
                 label = fmt(value)
             out.append({'group': 'sensor', 'key': key, 'name': name, 'label': label})
+        for b, mdef in self._pending_macros.items():
+            out.append({'group': 'macro', 'key': f'macro:{b}', 'name': BUTTON_NAMES.get(b, str(b)),
+                        'label': 'Macro: ' + self._macro_summary(mdef)})
         if self._pending_lights:
             eff = EFFECT_BY_CODE.get(self._pending_lights.get('effect'), {}).get('name', 'Lighting')
             out.append({'group': 'lights', 'key': 'lights', 'name': 'Lighting', 'label': eff})
@@ -568,15 +613,33 @@ class GloriousBridge(QObject):
 
     @Slot(int, result='QVariantMap')
     def stagedMacro(self, button):
-        return {}
+        return dict(self._pending_macros.get(int(button), {}))
 
     @Slot(int, result='QVariantMap')
     def savedMacro(self, button):
-        return {}
+        m = self._state.get('macros', {}).get(str(int(button)))
+        if not m:
+            return {}
+        if m['data'] is None:
+            return {'unreadable': True}
+        out = gmacros.decode(bytes.fromhex(m['data']), m['mode'])
+        return out if out else {'unreadable': True}
 
     @Slot(int, str)
     def stageMacro(self, button, macro_json):
-        self._set_status('macros are not available on this mouse yet')
+        button = int(button)
+        if button not in BUTTON_NAMES or button == 1:
+            return
+        try:
+            mdef = json.loads(macro_json)
+            gmacros.build(mdef)                      # checks it (raises ValueError)
+        except (ValueError, TypeError) as e:
+            self._set_status(f'bad macro: {e}')
+            return
+        self._pending_macros[button] = {'steps': mdef.get('steps', []), 'mode': mdef.get('mode', 'once'),
+                                        'speed': mdef.get('speed', 1.0)}
+        self._pending.pop(f'default:{button}', None)
+        self.pendingChanged.emit()
 
     @Slot()
     def probeMacroSlots(self):
@@ -637,6 +700,7 @@ class GloriousBridge(QObject):
             self._set_status(f'unsupported target: {e}')
             return
         self._pending[f'default:{int(button)}'] = spec
+        self._pending_macros.pop(int(button), None)
         self.pendingChanged.emit()
 
     @Slot(int, str)
@@ -651,7 +715,10 @@ class GloriousBridge(QObject):
 
     @Slot(str)
     def unstageItem(self, key):
-        if key == 'lights':
+        if key.startswith('macro:'):
+            if self._pending_macros.pop(int(key[6:]), None) is not None:
+                self.pendingChanged.emit()
+        elif key == 'lights':
             if self._pending_lights:
                 self._pending_lights = None
                 self.pendingChanged.emit()
@@ -662,7 +729,7 @@ class GloriousBridge(QObject):
     @Slot()
     def discard(self):
         if self._has_pending():
-            self._pending, self._pending_sensor = {}, {}
+            self._pending, self._pending_sensor, self._pending_macros = {}, {}, {}
             had_lights, self._pending_lights = self._pending_lights, None
             self.pendingChanged.emit()
             if had_lights:
@@ -737,7 +804,7 @@ class GloriousBridge(QObject):
             self.pendingChanged.emit()
 
     # -------------------------------------------------------------- writing
-    def _plan(self, buttons, sensor, lights, profile):
+    def _plan(self, buttons, sensor, lights, profile, macro_defs=None):
         """The (setting, bytes) writes for a staged change set, plus what the
         read-back should show."""
         st, p = self._state, profile
@@ -772,11 +839,27 @@ class GloriousBridge(QObject):
             s = 0xffff if m == 0 else m * 60
             writes.append(('sleep', bytes([s >> 8, s & 0xff])))
             expect['sleep'] = m
+        saved = st.get('macros', {})
+        for b, mdef in (macro_defs or {}).items():
+            # the macro first, then the button that plays it: the button never
+            # points at a half-written slot
+            data = gmacros.build(mdef)
+            slot = gmacros.slot_for(p, b)
+            for cls, cmd, args in gmacros.write_commands(slot, data):
+                writes.append(('raw', cls, cmd, args))
+            rec = gmacros.button_record(mdef.get('mode', 'once'), slot)
+            writes.append(('button', bytes([p, b, 0]) + rec))
+            expect.setdefault('buttons', {})[str(b)] = rec.hex()
+            expect.setdefault('macros', {})[str(b)] = data.hex()
         for key, spec in buttons.items():
             b = int(key.partition(':')[2])
             rec = record_for_spec(spec)
             writes.append(('button', bytes([p, b, 0]) + rec))
             expect.setdefault('buttons', {})[str(b)] = rec.hex()
+            old = saved.get(str(b))
+            if old and gmacros.is_ours(old['slot']):
+                # the button no longer plays its macro: free Deadband's slot
+                writes.append(('raw',) + gmacros.clear_command(old['slot']))
         if lights:
             eff = EFFECT_BY_CODE[lights['effect']]
             col = bytes.fromhex(lights['color'][1:7]) if eff['colors'] else b''
@@ -792,8 +875,12 @@ class GloriousBridge(QObject):
             with self._io:
                 dev, link, pid = self._opener(allow_writes=True)
                 try:
-                    for name, data in writes:
-                        cls, cmd = models.SETTINGS[name][:2]
+                    for w in writes:
+                        if w[0] == 'raw':
+                            _, cls, cmd, data = w
+                        else:
+                            name, data = w
+                            cls, cmd = models.SETTINGS[name][:2]
                         link.ask(cls, cmd, data, size=len(data))
                     st = self._read_state(link, profile)
                     st['pid'] = pid
@@ -803,6 +890,9 @@ class GloriousBridge(QObject):
             for k, v in expect.items():
                 if k == 'buttons':
                     wrong += [BUTTON_NAMES.get(int(b), b) for b, r in v.items() if st['buttons'].get(b) != r]
+                elif k == 'macros':
+                    wrong += [f'{BUTTON_NAMES.get(int(b), b)} macro' for b, d in v.items()
+                              if (st['macros'].get(b) or {}).get('data') != d]
                 elif k == 'profile':
                     if st['active'] != v:
                         wrong.append('active profile')
@@ -828,12 +918,14 @@ class GloriousBridge(QObject):
             return
         try:
             writes, expect = self._plan(self._pending, self._pending_sensor,
-                                        self._pending_lights, self._selected or self._active)
+                                        self._pending_lights, self._selected or self._active,
+                                        self._pending_macros)
         except (ValueError, KeyError) as e:
             self._set_apply(f'⚠ {e}')
             return
         self._applying = (dict(self._pending), dict(self._pending_sensor),
-                          dict(self._pending_lights) if self._pending_lights else None)
+                          dict(self._pending_lights) if self._pending_lights else None,
+                          {b: dict(m) for b, m in self._pending_macros.items()})
         self._busy_on('Applying…')
         threading.Thread(target=self._write_worker,
                          args=(writes, expect, self._selected or self._active, 'apply'),
@@ -852,6 +944,7 @@ class GloriousBridge(QObject):
                 if lights.get('brightness') is not None:
                     self._settings.setValue(BRIGHTNESS_KEY.format(model=model), int(lights['brightness']))
                 self._pending, self._pending_sensor, self._pending_lights = {}, {}, None
+                self._pending_macros = {}
                 self.pendingChanged.emit()
             self._set_apply(('✓ ' if ok else '⚠ ') + message)
             self.backupStatus.emit(ok, message)
@@ -862,7 +955,7 @@ class GloriousBridge(QObject):
             self._active = st['active']
             self._battery = st['battery']
         if what == 'apply':
-            buttons, sensor, lights = self._applying
+            buttons, sensor, lights, macro_defs = self._applying
             if ok or st:
                 if lights:
                     # the light changed even if something else read back wrong
@@ -874,7 +967,8 @@ class GloriousBridge(QObject):
                     if self._pending_lights == lights:
                         self._pending_lights = None
             if ok:
-                for queue, done in ((self._pending, buttons), (self._pending_sensor, sensor)):
+                for queue, done in ((self._pending, buttons), (self._pending_sensor, sensor),
+                                    (self._pending_macros, macro_defs)):
                     for k, v in done.items():
                         if queue.get(k) == v:
                             del queue[k]
