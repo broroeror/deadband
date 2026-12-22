@@ -8,6 +8,10 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Fixed
+- **"Keep running in the tray" no longer turns itself off.** The setting was
+  saved under a group name Qt treats specially in settings files, so every new
+  start read it back under a different name and saw it as off. It now has its
+  own key, and the old entry is moved over on first start.
 - **Reset profile now says how it went.** Resetting a profile used to give no
   message at all, and if the controller stopped taking writes partway it quietly
   left the profile half reset. Deadband now reads the reset back, re-sends any

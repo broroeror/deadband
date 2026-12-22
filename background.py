@@ -3,7 +3,7 @@
 Both settings are OFF by default. They live here rather than in QML because the
 tray is a Qt Widgets object and the login entry is a file on disk.
 
-* Close to tray (QSettings 'general/closeToTray'): closing the window hides it,
+* Close to tray (QSettings 'tray/closeToTray'): closing the window hides it,
   and the tray icon brings it back or quits.
 * Start at login: an XDG autostart entry (~/.config/autostart/deadband.desktop)
   that launches Deadband with --tray, i.e. straight into the tray. Whether it's
@@ -26,7 +26,11 @@ from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 AUTOSTART_NAME = 'deadband.desktop'
-CLOSE_TO_TRAY_KEY = 'general/closeToTray'
+# Not 'general/...': an INI file's [General] section is special to Qt, so a
+# group named "general" is saved as [%General] and read back by the next run
+# as "General/closeToTray" -- a different key -- which made the setting look
+# off after every restart. settings_migration moves the old key over.
+CLOSE_TO_TRAY_KEY = 'tray/closeToTray'
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

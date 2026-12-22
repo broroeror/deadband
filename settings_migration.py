@@ -40,6 +40,23 @@ def _fix_json(key, value):
     return value if fixed == data else json.dumps(fixed, separators=(',', ':'))
 
 
+# Settings once saved under a group named "general": Qt writes that group as
+# [%General] and reads it back as "General/...", so the app never found them.
+MOVED_KEYS = {('General/closeToTray', 'general/closeToTray'): 'tray/closeToTray'}
+
+
+def _move_keys(settings):
+    for old_keys, new in MOVED_KEYS.items():
+        found = [k for k in old_keys if settings.contains(k)]
+        if not found:
+            continue
+        if not settings.contains(new):
+            value = settings.value(found[0])
+            settings.setValue(new, str(value).lower() in ('true', '1') if not isinstance(value, bool) else value)
+        for k in found:
+            settings.remove(k)
+
+
 def _normalize(settings):
     if settings.contains('language'):
         if settings.value('language', '', str) not in dict(LANGUAGES):
@@ -86,5 +103,6 @@ def migrate_settings(settings=None, legacy=None):
         if copied:
             print(f'[deadband] migrated {copied} setting(s) from "{OLD_APP}"')
         settings.setValue(VERSION_KEY, VERSION)
+    _move_keys(settings)
     _normalize(settings)
     settings.sync()
