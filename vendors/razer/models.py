@@ -6,7 +6,11 @@ expected to match, which the read-only probe checks on a real mouse.
 """
 
 VENDOR_ID = 0x1532
-CONTROL_INTERFACE = 3          # the interface that takes feature reports on the V3 family
+# The interface that answers feature reports. razerqdhid documents 3 for the
+# wired V3 / V3 Pro; a V3 Pro behind its HyperSpeed dongle (00ab, firmware
+# 2.50) answered on 0 and left 3 busy forever (remote probe, 2026-12-21).
+CONTROL_INTERFACE = 3
+DONGLE_CONTROL_INTERFACE = 0
 
 # product id -> (model, connection)
 MICE = {
@@ -64,14 +68,53 @@ POLL_DELAY_HZ = {1: 1000, 2: 500, 4: 250, 8: 125}
 LED_REGIONS = {0x01: 'scroll wheel', 0x04: 'logo', 0x0a: 'underglow strip'}
 
 
+def control_interface(pid):
+    m = MICE.get(pid)
+    return DONGLE_CONTROL_INTERFACE if m and 'dongle' in m[1] else CONTROL_INTERFACE
+
+
 def describe(pid):
     m = MICE.get(pid)
     return f'{m[0]} ({m[1]})' if m else None
 
 
 def describe_function(rec):
-    """A 7-byte button function record in words (raw bytes kept alongside)."""
-    rec = bytes(rec)
-    kind = FUNCTION_KINDS.get(rec[0], f'kind 0x{rec[0]:02x}')
-    value = rec[2:2 + min(rec[1], 5)]
-    return f'{kind}' + (f' [{value.hex(" ")}]' if value else '')
+    """A 7-byte button function record in words.
+
+    Decoded by fixed layout per kind, NOT by the length byte: on a V3 Pro
+    (firmware 2.50) the length byte said 1 while the data went on, e.g. a
+    tilt "mouse turbo" record 0e 01 68 00 14 (button 0x68, every 20 ms) and a
+    sniper record 06 01 05 01 90 01 90 (DPI switch "aim", 400 x 400)."""
+    rec = bytes(rec) + bytes(7)
+    kind, v = rec[0], rec[2:7]
+    name = FUNCTION_KINDS.get(kind, f'kind 0x{kind:02x}')
+    be = lambda b: int.from_bytes(b, 'big')
+    if kind == 0x01:
+        return f'mouse button {MOUSE_FUNCS.get(v[0], f"0x{v[0]:02x}")}'
+    if kind == 0x0e:
+        return f'repeat {MOUSE_FUNCS.get(v[0], f"0x{v[0]:02x}")} every {be(v[1:3])} ms'
+    if kind == 0x0b:
+        return f'double click {MOUSE_FUNCS.get(v[0], f"0x{v[0]:02x}")}'
+    if kind == 0x02:
+        return f'key 0x{v[1]:02x} (modifiers 0x{v[0]:02x})'
+    if kind == 0x0d:
+        return f'repeat key 0x{v[1]:02x} (modifiers 0x{v[0]:02x}) every {be(v[2:4])} ms'
+    if kind == 0x06:
+        sub = DPI_SWITCH.get(v[0], f'0x{v[0]:02x}')
+        if v[0] == 0x05:
+            return f'DPI {sub} {be(v[1:3])} x {be(v[3:5])} while held'
+        if v[0] == 0x03:
+            return f'DPI {sub} stage {v[1]}'
+        return f'DPI {sub}'
+    if kind == 0x07:
+        return f'profile {PROFILE_SWITCH.get(v[0], f"0x{v[0]:02x}")}'
+    if kind == 0x12:
+        return 'toggle free-spin scrolling'
+    return name
+
+
+MOUSE_FUNCS = {0x01: 'left', 0x02: 'right', 0x03: 'middle', 0x04: 'back', 0x05: 'forward',
+               0x09: 'wheel up', 0x0a: 'wheel down', 0x68: 'wheel left', 0x69: 'wheel right'}
+DPI_SWITCH = {0x01: 'next', 0x02: 'previous', 0x03: 'fixed', 0x05: 'sniper',
+              0x06: 'cycle up', 0x07: 'cycle down'}
+PROFILE_SWITCH = {0x01: 'next', 0x02: 'previous', 0x03: 'fixed', 0x04: 'cycle', 0x05: 'cycle back'}

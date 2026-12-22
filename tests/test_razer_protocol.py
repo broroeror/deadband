@@ -162,8 +162,21 @@ class ProbeTests(unittest.TestCase):
         self.assertIn('poll rate: 1000 Hz', text)
         self.assertIn('DPI now: 1600 x 1600', text)
         self.assertIn('#1 800x800, #2 1600x1600', text)
-        self.assertIn('Hypershift Wheel tilt left: mouse button [34]', text)
+        self.assertIn('Hypershift Wheel tilt left: mouse button 0x34', text)
         self.assertNotIn('not in our table', text)
+
+    def test_records_seen_on_a_real_v3_pro(self):
+        d = models.describe_function
+        self.assertEqual(d(bytes.fromhex('0e01680014 0000'.replace(' ', ''))), 'repeat wheel left every 20 ms')
+        self.assertEqual(d(bytes.fromhex('0e030100320000')), 'repeat left every 50 ms')
+        self.assertEqual(d(bytes.fromhex('06010501900190')), 'DPI sniper 400 x 400 while held')
+        self.assertEqual(d(bytes.fromhex('07010400000000')), 'profile cycle')
+        self.assertEqual(d(bytes.fromhex('06010600000000')), 'DPI cycle up')
+        self.assertEqual(d(bytes.fromhex('12010100000000')), 'toggle free-spin scrolling')
+
+    def test_dongle_prefers_interface_0(self):
+        self.assertEqual(models.control_interface(0x00AB), 0)
+        self.assertEqual(models.control_interface(0x00AA), 3)
 
     def test_link_defaults_to_read_only(self):
         self.assertFalse(protocol.Link(FakeMouse({})).allow_writes)

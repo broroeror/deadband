@@ -39,7 +39,7 @@ def find_interfaces():
     for d in hid.enumerate(models.VENDOR_ID, 0):
         if d.get('product_id') in models.MICE:
             found.append(d)
-    found.sort(key=lambda d: (d.get('interface_number') != models.CONTROL_INTERFACE,
+    found.sort(key=lambda d: (d.get('interface_number') != models.control_interface(d.get('product_id')),
                               d.get('product_id'), d.get('interface_number', -1)))
     return found
 
