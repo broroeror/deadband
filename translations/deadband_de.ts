@@ -458,7 +458,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+142"/>
         <source>Brightness</source>
         <translation>Helligkeit</translation>
     </message>
@@ -560,7 +560,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
     </message>
     <message>
         <location line="+12"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-127"/>
         <source>Off</source>
         <translation>Aus</translation>
     </message>
@@ -576,7 +576,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+107"/>
         <source>Speed</source>
         <translation>Tempo</translation>
     </message>
@@ -2937,7 +2937,7 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>noch nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-107"/>
         <source>Glorious mode</source>
         <translation>Glorious-Modus</translation>
     </message>
@@ -2977,7 +2977,7 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Welle</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+58"/>
         <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
         <translation>Zuletzt von Deadband eingestellt. Die Maus kann ihre Beleuchtung nicht melden – falls eine andere App sie seitdem geändert hat, ist das hier vielleicht nicht mehr aktuell.</translation>
     </message>
@@ -2993,9 +2993,14 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Colour</source>
         <translation>Farbe</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Second colour</source>
+        <translation>Zweite Farbe</translation>
     </message>
 </context>
 </TS>

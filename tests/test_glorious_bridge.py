@@ -148,7 +148,7 @@ class BridgeTests(unittest.TestCase):
         h = Harness()
         b = h.bridge()
         self.assertFalse(b.lights['known'])
-        b.stageLights(4, 50, '#00ff00', 100)
+        b.stageLights(4, 50, '#00ff00', '#0000ff', 100)
         self.assertTrue(b.lights['staged'])
         b.apply(); settle(b)
         self.assertTrue(b.applyStatus.startswith('✓'), b.applyStatus)
@@ -163,6 +163,22 @@ class BridgeTests(unittest.TestCase):
         # profile 2 was never set
         b2.selectProfile(2); settle(b2)
         self.assertFalse(b2.lights['known'])
+
+    def test_rave_and_seamless_breathing_messages(self):
+        # as mxw sends them: rave carries two colours; seamless breathing an extra ff
+        data, size = gb.led_message(2, {'effect': 7, 'speed': 50, 'color': '#ff0000', 'color2': '#00ff00'})
+        self.assertEqual((data, size), (bytes([2, 0xff, 7, 0, 110, 0xff, 0, 0, 0, 0xff, 0]), 11))
+        data, size = gb.led_message(1, {'effect': 2, 'speed': 50})
+        self.assertEqual((data, size), (bytes([1, 0xff, 2, 0, 11, 0xff]), 5))
+        h = Harness()
+        b = h.bridge()
+        b.stageLights(7, 50, '#ff0000', '#00ff00', 100)
+        b.apply(); settle(b)
+        self.assertTrue(b.applyStatus.startswith('✓'), b.applyStatus)
+        self.assertEqual(h.mouse.lights[0], bytes([1, 0xff, 7, 0, 110, 0xff, 0, 0, 0, 0xff, 0]))
+        self.assertEqual(b.lights['color2'], '#00ff00')
+        frame = [f for f in h.mouse.sent if f[5] == 2 and f[6] == 0][-1]
+        self.assertEqual(frame[4], 11)
 
     def test_select_profile_blocked_by_pending(self):
         h = Harness()
@@ -185,7 +201,7 @@ class BridgeTests(unittest.TestCase):
     def test_backup_and_restore(self):
         h = Harness()
         b = h.bridge()
-        b.stageLights(3, 80, '#0000ff', 40)
+        b.stageLights(3, 80, '#0000ff', '#00ff00', 40)
         b.apply(); settle(b)
         path = os.path.join(h.tmp.name, 'm.json')
         seen = []

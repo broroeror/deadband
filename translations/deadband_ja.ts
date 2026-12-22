@@ -458,7 +458,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+142"/>
         <source>Brightness</source>
         <translation>明るさ</translation>
     </message>
@@ -560,7 +560,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+12"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-127"/>
         <source>Off</source>
         <translation>オフ</translation>
     </message>
@@ -576,7 +576,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+107"/>
         <source>Speed</source>
         <translation>速度</translation>
     </message>
@@ -2937,7 +2937,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>未対応</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-107"/>
         <source>Glorious mode</source>
         <translation>Glorious モード</translation>
     </message>
@@ -2977,7 +2977,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>ウェーブ</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+58"/>
         <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
         <translation>Deadband が最後に設定した内容です。マウスはライティングを報告できないため、その後ほかのアプリで変更された場合は最新でない可能性があります。</translation>
     </message>
@@ -2993,9 +2993,14 @@ Deadband will retry when you choose Configure controller.</source>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Colour</source>
         <translation>色</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Second colour</source>
+        <translation>2 番目の色</translation>
     </message>
 </context>
 </TS>

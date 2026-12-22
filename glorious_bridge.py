@@ -46,12 +46,12 @@ DEBOUNCE_RANGE = (0, 16)
 EFFECTS = [
     {'code': 0, 'name': 'Off', 'colors': 0, 'speed': False},
     {'code': 1, 'name': 'Glorious mode', 'colors': 0, 'speed': True},
-    {'code': 2, 'name': 'Seamless breathing', 'colors': 0, 'speed': True},
+    {'code': 2, 'name': 'Seamless breathing', 'colors': 0, 'speed': True},     # + an ff byte, see led_message
     {'code': 3, 'name': 'Breathing', 'colors': 1, 'speed': True},
     {'code': 4, 'name': 'Single colour', 'colors': 1, 'speed': False},
     {'code': 5, 'name': 'Breathing single colour', 'colors': 1, 'speed': True},
     {'code': 6, 'name': 'Tail', 'colors': 0, 'speed': True},
-    {'code': 7, 'name': 'Rave', 'colors': 0, 'speed': True},
+    {'code': 7, 'name': 'Rave', 'colors': 2, 'speed': True},
     {'code': 8, 'name': 'Wave', 'colors': 0, 'speed': True},
 ]
 EFFECT_BY_CODE = {e['code']: e for e in EFFECTS}
@@ -73,6 +73,22 @@ def speed_to_fw(effect, speed):
     """UI speed 0..100 (100 fastest) -> the firmware's value, as Glorious computes it."""
     speed = max(0, min(100, int(speed)))
     return int((105 - speed) * 2) if effect in (7, 8) else int((105 - speed) / 5)
+
+
+def led_message(profile, lights):
+    """(args, size) for the lighting effect command (class 2, cmd 0) from
+    {'effect', 'speed', 'color', 'color2'}. Layout as mxw (MIT) sends it:
+    [profile, ff, effect, 0, speed, colours...], size 5 + 3 per colour.
+    Seamless breathing also needs an ff after the speed (not counted in the
+    size); without it the effect doesn't run."""
+    eff = EFFECT_BY_CODE[int(lights['effect'])]
+    cols = [lights.get('color') or '#ff0000', lights.get('color2') or '#0000ff'][:eff['colors']]
+    data = bytes([profile, 0xff, eff['code'], 0, speed_to_fw(eff['code'], lights.get('speed', 50))])
+    data += b''.join(bytes.fromhex(c[1:7]) for c in cols)
+    size = len(data)
+    if eff['code'] == 2:
+        data += b'\xff'
+    return data, size
 
 
 def record_for_spec(spec):
@@ -672,19 +688,21 @@ class GloriousBridge(QObject):
         'known' is False until Deadband has set this profile's lighting once."""
         rem = self._remembered()
         shown = {'effect': rem.get('effect', -1), 'speed': rem.get('speed', 50),
-                 'color': rem.get('color', '#ff0000'), 'brightness': rem.get('brightness', -1),
+                 'color': rem.get('color', '#ff0000'), 'color2': rem.get('color2', '#0000ff'),
+                 'brightness': rem.get('brightness', -1),
                  'known': 'effect' in rem}
         if self._pending_lights:
             shown.update(self._pending_lights)
             shown['staged'] = True
         return shown
 
-    @Slot(int, int, str, int)
-    def stageLights(self, effect, speed, color, brightness):
+    @Slot(int, int, str, str, int)
+    def stageLights(self, effect, speed, color, color2, brightness):
         if effect not in EFFECT_BY_CODE:
             return
         self._pending_lights = {'effect': int(effect), 'speed': max(0, min(100, int(speed))),
                                 'color': color if str(color).startswith('#') else '#ff0000',
+                                'color2': color2 if str(color2).startswith('#') else '#0000ff',
                                 'brightness': max(0, min(100, int(brightness)))}
         self.pendingChanged.emit()
         self.lightsChanged.emit()
@@ -861,10 +879,8 @@ class GloriousBridge(QObject):
                 # the button no longer plays its macro: free Deadband's slot
                 writes.append(('raw',) + gmacros.clear_command(old['slot']))
         if lights:
-            eff = EFFECT_BY_CODE[lights['effect']]
-            col = bytes.fromhex(lights['color'][1:7]) if eff['colors'] else b''
-            rec = bytes([p, 0xff, eff['code'], 0, speed_to_fw(eff['code'], lights['speed'])]) + col
-            writes.append(('led_effect', rec))
+            data, size = led_message(p, lights)
+            writes.append(('raw', 2, 0x00, data, size))
             level = round(int(lights['brightness']) * 255 / 100)
             writes.append(('brightness', bytes([1, level])))
             writes.append(('brightness', bytes([0, level])))
@@ -877,11 +893,13 @@ class GloriousBridge(QObject):
                 try:
                     for w in writes:
                         if w[0] == 'raw':
-                            _, cls, cmd, data = w
+                            cls, cmd, data = w[1:4]
+                            size = w[4] if len(w) > 4 else len(data)
                         else:
                             name, data = w
                             cls, cmd = models.SETTINGS[name][:2]
-                        link.ask(cls, cmd, data, size=len(data))
+                            size = len(data)
+                        link.ask(cls, cmd, data, size=size)
                     st = self._read_state(link, profile)
                     st['pid'] = pid
                 finally:
@@ -962,7 +980,7 @@ class GloriousBridge(QObject):
                     model = self._model()
                     p = self._selected or self._active
                     self._settings.setValue(LIGHTS_KEY.format(model=model, profile=p), json.dumps(
-                        {k: lights[k] for k in ('effect', 'speed', 'color')}))
+                        {k: lights[k] for k in ('effect', 'speed', 'color', 'color2') if k in lights}))
                     self._settings.setValue(BRIGHTNESS_KEY.format(model=model), int(lights['brightness']))
                     if self._pending_lights == lights:
                         self._pending_lights = None
@@ -1018,11 +1036,9 @@ class GloriousBridge(QObject):
                             raw = lights.get(str(p))
                             if raw:
                                 l = json.loads(raw)
-                                eff = EFFECT_BY_CODE.get(l.get('effect'))
-                                if eff:
-                                    col = bytes.fromhex(l.get('color', '#ff0000')[1:7]) if eff['colors'] else b''
-                                    rec = bytes([p, 0xff, eff['code'], 0, speed_to_fw(eff['code'], l.get('speed', 50))]) + col
-                                    link.ask(2, 0x00, rec, size=len(rec))
+                                if l.get('effect') in EFFECT_BY_CODE:
+                                    data, size = led_message(p, l)
+                                    link.ask(2, 0x00, data, size=size)
                         if lights.get('brightness') is not None:
                             level = round(int(lights['brightness']) * 255 / 100)
                             for mode in (1, 0):

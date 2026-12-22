@@ -438,8 +438,8 @@ class MouseBridge(QObject):
     def lights(self):
         return {}
 
-    @Slot(int, int, str, int)
-    def stageLights(self, effect, speed, color, brightness):
+    @Slot(int, int, str, str, int)
+    def stageLights(self, effect, speed, color, color2, brightness):
         pass
 
     @Slot(int)

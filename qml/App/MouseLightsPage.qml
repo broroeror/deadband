@@ -28,9 +28,10 @@ Item {
         var e = changes.effect !== undefined ? changes.effect : (page.effect >= 0 ? page.effect : 4)
         var s = changes.speed !== undefined ? changes.speed : (page.shown.speed !== undefined ? page.shown.speed : 50)
         var c = changes.color !== undefined ? changes.color : (page.shown.color || "#ff0000")
+        var c2 = changes.color2 !== undefined ? changes.color2 : (page.shown.color2 || "#0000ff")
         var b = changes.brightness !== undefined ? changes.brightness
               : (page.shown.brightness >= 0 ? page.shown.brightness : 100)
-        mouse.stageLights(e, s, c, b)
+        mouse.stageLights(e, s, c, c2, b)
     }
 
     MouseConnectState {}
@@ -98,10 +99,20 @@ Item {
                     width: parent.width
                     visible: page.effectInfo !== null && page.effectInfo.colors > 0
                     title: qsTranslate("UI", "Colour")
-                    ColorField {
-                        label: qsTranslate("UI", "Colour")
-                        value: page.shown.color || "#ff0000"
-                        onPicked: function (c) { page.stageWith({ color: c.toString() }) }
+                    Flow {
+                        width: parent.width; spacing: 16
+                        ColorField {
+                            label: qsTranslate("UI", "Colour")
+                            value: page.shown.color || "#ff0000"
+                            onPicked: function (c) { page.stageWith({ color: c.toString() }) }
+                        }
+                        // Rave alternates between two colours
+                        ColorField {
+                            visible: page.effectInfo !== null && page.effectInfo.colors > 1
+                            label: qsTranslate("UI", "Second colour")
+                            value: page.shown.color2 || "#0000ff"
+                            onPicked: function (c) { page.stageWith({ color2: c.toString() }) }
+                        }
                     }
                 }
 

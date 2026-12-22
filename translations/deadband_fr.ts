@@ -458,7 +458,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+142"/>
         <source>Brightness</source>
         <translation>Luminosité</translation>
     </message>
@@ -560,7 +560,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+12"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-127"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
@@ -576,7 +576,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+107"/>
         <source>Speed</source>
         <translation>Vitesse</translation>
     </message>
@@ -2937,7 +2937,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>pas encore pris en charge</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-107"/>
         <source>Glorious mode</source>
         <translation>Mode Glorious</translation>
     </message>
@@ -2977,7 +2977,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Vague</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+58"/>
         <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
         <translation>Réglé en dernier par Deadband. La souris ne peut pas indiquer son éclairage : si une autre application l&apos;a modifié depuis, ceci n&apos;est peut-être plus à jour.</translation>
     </message>
@@ -2993,9 +2993,14 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Colour</source>
         <translation>Couleur</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Second colour</source>
+        <translation>Deuxième couleur</translation>
     </message>
 </context>
 </TS>

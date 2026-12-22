@@ -458,7 +458,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+142"/>
         <source>Brightness</source>
         <translation>Brillo</translation>
     </message>
@@ -560,7 +560,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-127"/>
         <source>Off</source>
         <translation>Desactivado</translation>
     </message>
@@ -576,7 +576,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+107"/>
         <source>Speed</source>
         <translation>Velocidad</translation>
     </message>
@@ -2937,7 +2937,7 @@ Deadband reintentará al elegir Configurar mando.</translation>
         <translation>aún no compatible</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-107"/>
         <source>Glorious mode</source>
         <translation>Modo Glorious</translation>
     </message>
@@ -2977,7 +2977,7 @@ Deadband reintentará al elegir Configurar mando.</translation>
         <translation>Ola</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+58"/>
         <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
         <translation>Configurado por última vez por Deadband. El ratón no puede informar su iluminación, así que si otra aplicación la cambió desde entonces, esto podría no estar al día.</translation>
     </message>
@@ -2993,9 +2993,14 @@ Deadband reintentará al elegir Configurar mando.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Colour</source>
         <translation>Color</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Second colour</source>
+        <translation>Segundo color</translation>
     </message>
 </context>
 </TS>

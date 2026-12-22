@@ -458,7 +458,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+131"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+142"/>
         <source>Brightness</source>
         <translation>Brilho</translation>
     </message>
@@ -560,7 +560,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+12"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-116"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-127"/>
         <source>Off</source>
         <translation>Desativado</translation>
     </message>
@@ -576,7 +576,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+16"/>
-        <location filename="../qml/App/MouseLightsPage.qml" line="+96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+107"/>
         <source>Speed</source>
         <translation>Velocidade</translation>
     </message>
@@ -2937,7 +2937,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>ainda não suportado</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseLightsPage.qml" line="-96"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-107"/>
         <source>Glorious mode</source>
         <translation>Modo Glorious</translation>
     </message>
@@ -2977,7 +2977,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>Onda</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+58"/>
         <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
         <translation>Definido por último pelo Deadband. O mouse não consegue informar a iluminação, então se outro aplicativo a alterou desde então, isto pode estar desatualizado.</translation>
     </message>
@@ -2993,9 +2993,14 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Colour</source>
         <translation>Cor</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Second colour</source>
+        <translation>Segunda cor</translation>
     </message>
 </context>
 </TS>
