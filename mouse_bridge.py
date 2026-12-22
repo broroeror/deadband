@@ -98,6 +98,7 @@ class MouseBridge(QObject):
     _snapshotDone = Signal(bool, str, 'QVariant')              # ok, message, toggles to store | None
     backupStatus = Signal(bool, str)   # a whole-mouse backup/restore finished
     pcTogglesChanged = Signal()  # Toggle macros (played by Deadband) were saved or removed
+    lightsChanged = Signal()     # never emitted; the Model D's bridge has lighting
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -348,6 +349,114 @@ class MouseBridge(QObject):
                 self._profileDone.emit(True, f'switched to {self._label_for(sector)}', now)
             except Exception as e:
                 self._profileDone.emit(False, f'could not switch profile: {e}', 0)
+
+    # ---- capabilities: what the shared mouse pages show for this mouse
+    # (GloriousBridge answers the same questions for the Model D Wireless.)
+    @Property(str, constant=True)
+    def kind(self):
+        return 'logitech'
+
+    @Property(str, constant=True)
+    def modelName(self):
+        return 'G502 X'
+
+    @Property(bool, constant=True)
+    def hasShiftLayer(self):
+        return True
+
+    @Property(bool, constant=True)
+    def hasSniper(self):
+        return True
+
+    @Property(bool, constant=True)
+    def hasMacros(self):
+        return True
+
+    @Property('QVariantList', constant=True)
+    def macroModes(self):
+        return ['once', 'hold', 'toggle', 'pctoggle']
+
+    @Property('QVariantList', constant=True)
+    def macroStepTypes(self):
+        return ['key', 'click', 'scroll', 'media', 'text']
+
+    @Property(bool, constant=True)
+    def macroToggleNeedsStop(self):
+        # the G502 X can't stop a repeating macro from the button that started it
+        return True
+
+    @Property('QVariantList', constant=True)
+    def macroButtonGroups(self):
+        return self.buttonGroups
+
+    @Property(bool, constant=True)
+    def canRename(self):
+        return True
+
+    @Property(bool, constant=True)
+    def hasLights(self):
+        return False
+
+    @Property(bool, constant=True)
+    def hasExtraPerformance(self):
+        return False
+
+    @Property(int, constant=True)
+    def dpiStageMax(self):
+        return 5
+
+    @Property(bool, constant=True)
+    def canChangeStageCount(self):
+        return False
+
+    # Model D-only settings, empty here so the shared pages never read undefined.
+    @Property('QVariantList', constant=True)
+    def dpiColors(self):
+        return []
+
+    @Property(int, constant=True)
+    def liftOff(self):
+        return 0
+
+    @Property(int, constant=True)
+    def debounceMs(self):
+        return 0
+
+    @Property(int, constant=True)
+    def sleepMinutes(self):
+        return 0
+
+    @Property('QVariantList', constant=True)
+    def sleepChoices(self):
+        return []
+
+    @Property('QVariantList', constant=True)
+    def lightEffects(self):
+        return []
+
+    @Property('QVariantMap', constant=True)
+    def lights(self):
+        return {}
+
+    @Slot(int, int, str, str, int)
+    def stageLights(self, effect, speed, color, color2, brightness):
+        pass
+
+    @Slot(int)
+    def stageDpiCount(self, count):
+        pass
+
+    @Slot(int)
+    def stageLiftOff(self, value):
+        pass
+
+    @Slot(int)
+    def stageDebounce(self, ms):
+        pass
+
+    @Slot(int)
+    def stageSleep(self, minutes):
+        pass
 
     @Property(bool, notify=profilesChanged)
     def resetSupported(self):

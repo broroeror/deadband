@@ -17,15 +17,22 @@ Item {
     property var names: ({})
 
     // Mouse device (driven by MouseBridge via Main).
-    property bool mousePresent: false
+    // Connected mice: [{kind, name}] (MouseHub.mice), and which one is shown.
+    property var mice: []
+    property string mouseKind: ""
     property bool mouseActive: false
-    property string mouseName: "G502 X"
+    readonly property bool mousePresent: mice.length > 0
+    readonly property string mouseName: {
+        for (var i = 0; i < mice.length; i++) if (mice[i].kind === mouseKind) return mice[i].name
+        return mice.length ? mice[0].name : ""
+    }
 
     signal pickController(string id)
-    signal pickMouse()
+    signal pickMouse(string kind)
 
     readonly property bool multi: list.length > 1
     readonly property bool canPick: multi || mousePresent   // dropdown worth opening?
+    readonly property int mouseCount: mice.length
 
     // A user name wins over the model label. Names are keyed by USB PORT (identical
     // units are indistinguishable over USB — see Main's ctrlNames note).
@@ -154,12 +161,14 @@ Item {
                     }
                 }
             }
-            // Mouse row — only when a G502 X is present.
-            Rectangle {
-                visible: root.mousePresent
+            // One row per connected mouse.
+            Repeater {
+              model: root.mice
+              delegate: Rectangle {
+                required property var modelData
                 width: menu.availableWidth
                 height: 32; radius: 6
-                property bool sel: root.mouseActive
+                property bool sel: root.mouseActive && modelData.kind === root.mouseKind
                 color: sel ? Theme.accent : (mhov.hovered ? Theme.cardHover : "transparent")
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
@@ -172,13 +181,14 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.mouseName
+                        text: modelData.name
                         color: parent.parent.sel ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
                     }
                 }
                 HoverHandler { id: mhov }
-                TapHandler { onTapped: { root.pickMouse(); menu.close() } }
+                TapHandler { onTapped: { root.pickMouse(modelData.kind); menu.close() } }
+              }
             }
         }
     }

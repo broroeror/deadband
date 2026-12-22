@@ -16,9 +16,10 @@ import os
 import sys
 
 try:
-    from . import models, protocol
+    from . import macros, models, protocol
 except ImportError:                       # run as a script
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import macros
     import models
     import protocol
 
@@ -67,6 +68,15 @@ def read_all(link):
             prof[name] = h(d[:models.write_size(name, d)])
         prof['buttons'] = {f'{b:02x}': h(link.read('button', p, b)[:10]) for b in models.BUTTONS}
         out['profiles'][str(p)] = prof
+    # macros the buttons play, by slot (several buttons may share one)
+    out['macros'] = {}
+    for prof in out['profiles'].values():
+        for rec in prof['buttons'].values():
+            m = macros.record_macro(bytes.fromhex(rec)[3:10])
+            if m and str(m[1]) not in out['macros']:
+                data = macros.read_slot(link, m[1])
+                if data is not None:
+                    out['macros'][str(m[1])] = data.hex()
     return out
 
 

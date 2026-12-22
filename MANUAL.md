@@ -11,6 +11,7 @@ the app's architecture, and reverse-engineering findings, see
 
 - [Using the app](#using-the-app) — every feature, what it does and how to use it
 - [The mouse (G502 X)](#the-mouse-g502-x) — profiles, buttons, DPI, and macros
+- [The Glorious Model D Wireless](#the-glorious-model-d-wireless) — buttons, macros, DPI, performance, and lighting
 - [Troubleshooting & recovery](#troubleshooting--recovery) — when something isn't working
 - [FAQ](#faq) — the questions that come up
 
@@ -309,6 +310,64 @@ rewritten in place, so changing a button's macro writes a new slot and strands t
 old one — an Apply sweeps those automatically, so editing costs no net slots.
 **♻ Free unused slots** does the same sweep by hand, and only ever blanks slots that
 nothing points at, so it can't remove a macro a button still uses.
+
+## The Glorious Model D Wireless
+
+Pick the **Model D Wireless** from the device selector in the header. It works over
+its USB cable or its wireless receiver. If you have a G502 X connected too, both
+appear in the selector, and the mouse pages show whichever one you picked.
+
+Its pages are **Buttons**, **DPI**, **Macros** and **Lights**. Like the G502 X, everything is
+saved on the mouse itself, edits wait in the pending bar until you press
+**Apply**, and every write is read back to confirm it. Unlike the G502 X, Apply
+doesn't save an automatic backup first, so it's worth taking one with **Back up to
+file…** before big changes.
+
+### Profiles
+
+The mouse has three onboard profiles. The profile bar picks which one you're
+editing and which one the mouse runs, and Game profiles can switch them too. They
+can't be renamed: the mouse has nowhere to store a name.
+
+### Buttons
+
+Left, right and wheel click, wheel up and down, the two side buttons and the DPI
+button behind the wheel can each be set to any mouse button, a key or key combo,
+scrolling, DPI up / down / cycle, profile cycle, a macro, or disabled.
+
+### Macros
+
+The **Macros** tab works like the G502 X's, with what this mouse can play: key
+presses and combos, mouse clicks, and typed text, with a hold time and a pause
+after each step. It can't scroll or send media keys from a macro. A macro can
+play **Once** per press, repeat **While held**, or **Toggle**: one press starts it
+repeating and the next press stops it once the current run finishes. The front and
+back side buttons, the wheel click, the right button and the DPI button can each
+have one; the left button can't, so there's always a way to click.
+
+Macros are stored on the mouse, so they work with Deadband closed and on other
+computers. Each profile's buttons get their own, and backups include them. Typed
+text comes back as one key step per character when you open the macro again,
+because that's how the mouse stores it. A macro made by another app shows as one
+Deadband can't display, and Deadband leaves it alone unless you replace it.
+
+### DPI and performance
+
+One to six DPI stages (100–19,000 in steps of 50), which stage is active, and the
+report rate. The dot next to each stage is that stage's colour on the mouse's DPI
+light. **Performance** has the lift-off distance (low or high), the debounce time,
+and how long the mouse waits before going to sleep.
+
+### Lights
+
+Effect, colour, speed and brightness for the profile you're editing.
+
+The Model D can take new lighting settings but can't report its current ones, so
+Deadband remembers what it last sent, for each profile, and shows that. The page
+says **Last set by Deadband** when it knows, and asks you to pick an effect when it
+doesn't. If you change the lighting with another app (Glorious CORE on Windows, say),
+Deadband won't know until you set it here again. Backups include the remembered
+lighting and put it back on restore.
 
 ## Troubleshooting & recovery
 

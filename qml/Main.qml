@@ -70,7 +70,9 @@ Window {
              : [])
           .concat(bridge.lightingStyle !== "none" ? ["Lights"] : [])
           .concat(bridge.hasMacros ? ["Macros"] : [])
-    readonly property var mouseTabs: ["Buttons", "DPI", "Macros"]
+    readonly property var mouseTabs: ["Buttons", "DPI"]
+        .concat(mouse.hasMacros ? ["Macros"] : [])
+        .concat(mouse.hasLights ? ["Lights"] : [])
     readonly property var tabs: activeDevice === "mouse" ? mouseTabs : controllerTabs
     readonly property var tabLabels: ({
         "Rebinds": qsTranslate("UI", "Rebinds"),
@@ -150,6 +152,11 @@ Window {
     Connections {
         target: bridge
         function onControllerChanged() { win.currentTab = 0; Theme.vComp = 1 }
+    }
+    // A different mouse is shown: its tabs may differ (Macros / Lights).
+    Connections {
+        target: mouseHub
+        function onCurrentChanged() { if (win.activeDevice === "mouse") win.currentTab = 0 }
     }
     function setDensity(d) { Theme.density = d; appearance.density = d }
 
@@ -430,12 +437,13 @@ Window {
                 ControllerPicker {
                     Layout.alignment: Qt.AlignVCenter
                     names: win.controllerNames
-                    mousePresent: mouse.present
+                    mice: mouseHub.mice
+                    mouseKind: mouseHub.currentKind
                     mouseActive: win.activeDevice === "mouse"
                     onPickController: function (id) {
                         bridge.selectController(id); win.activeDevice = "controller"
                     }
-                    onPickMouse: win.activeDevice = "mouse"
+                    onPickMouse: function (kind) { mouseHub.pick(kind); win.activeDevice = "mouse" }
                 }
 
                 // Expand only once the full-width bar actually fits. MEASURED: expanded
@@ -1011,9 +1019,10 @@ Window {
           Item {                                    // ---- mouse content ----
               anchors.fill: parent
               visible: win.activeDevice === "mouse"
-              MousePage { anchors.fill: parent; visible: win.currentTab === 0 }
-              MouseDpiPage { anchors.fill: parent; visible: win.currentTab === 1 }
-              MouseMacrosPage { anchors.fill: parent; visible: win.currentTab === 2 }
+              MousePage { anchors.fill: parent; visible: win.tabs[win.currentTab] === "Buttons" }
+              MouseDpiPage { anchors.fill: parent; visible: win.tabs[win.currentTab] === "DPI" }
+              MouseMacrosPage { anchors.fill: parent; visible: win.tabs[win.currentTab] === "Macros" && mouse.hasMacros }
+              MouseLightsPage { anchors.fill: parent; visible: win.tabs[win.currentTab] === "Lights" && mouse.hasLights }
           }
         }
     }
@@ -1586,7 +1595,7 @@ Window {
                             BackupPanel { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; width: parent.width }
 
                             Divider { visible: mouse.present }
-                            SectionHeader { visible: mouse.present; text: qsTranslate("UI", "Mouse backup (G502 X)") }
+                            SectionHeader { visible: mouse.present; text: qsTranslate("UI", "Mouse backup (%1)").arg(mouse.modelName) }
                             MouseBackupPanel { visible: mouse.present; width: parent.width }
 
                         }

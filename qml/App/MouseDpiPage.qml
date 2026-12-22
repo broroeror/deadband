@@ -3,8 +3,10 @@ import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import App 1.0
 
-// G502 X sensor page: the five DPI stages (each snapped to the sensor's step),
-// which stage is Active vs Sniper, and the report rate. Everything stages into the
+// Mouse sensor page: the DPI stages (each snapped to the sensor's step), which
+// stage is Active (and Sniper, on the G502 X), and the report rate. The Model D
+// Wireless can also change how many stages it has, shows each stage's colour, and
+// adds lift-off, debounce and sleep. Everything stages into the
 // SAME queue as the Buttons tab, so DPI + button edits apply together in one write.
 // Configuring distinct stages here is what makes the DPI Up / DPI Down buttons
 // (assignable on the Buttons tab) actually step through resolutions.
@@ -25,6 +27,14 @@ Item {
     function sniperIdx() {
         var s = mouse.pendingSensor["dpi_shift"]
         return s !== undefined ? s : mouse.dpiShift
+    }
+    function stageCount() {
+        var s = mouse.pendingSensor["dpi_count"]
+        return s !== undefined ? s : mouse.dpiStages.length
+    }
+    function sensorVal(key, committed) {
+        var s = mouse.pendingSensor[key]
+        return s !== undefined ? s : committed
     }
     function rateVal() {
         var s = mouse.pendingSensor["report_rate"]
@@ -64,8 +74,32 @@ Item {
                 Column {
                     width: parent.width
                     spacing: 8
+                    // how many stages (Model D Wireless: 1-6)
+                    RowLayout {
+                        visible: mouse.canChangeStageCount
+                        width: parent.width; spacing: 10
+                        Text {
+                            text: qsTranslate("UI", "Stages")
+                            color: Theme.textDim
+                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+                        }
+                        PillButton {
+                            label: "−"; enabled: page.stageCount() > 1
+                            onClicked: mouse.stageDpiCount(page.stageCount() - 1)
+                        }
+                        Text {
+                            text: page.stageCount()
+                            color: mouse.pendingSensor["dpi_count"] !== undefined ? Theme.accent : Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontM; font.weight: Font.DemiBold
+                        }
+                        PillButton {
+                            label: "+"; enabled: page.stageCount() < mouse.dpiStageMax
+                            onClicked: mouse.stageDpiCount(page.stageCount() + 1)
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
                     Repeater {
-                        model: 5
+                        model: mouse.canChangeStageCount ? page.stageCount() : 5
                         delegate: Item {
                             id: row
                             required property int index
@@ -80,6 +114,14 @@ Item {
                                 anchors.fill: parent
                                 spacing: 12
 
+                                // the stage's colour (the mouse's DPI light)
+                                Rectangle {
+                                    visible: mouse.dpiColors.length > row.index
+                                    Layout.preferredWidth: 12; Layout.preferredHeight: 12
+                                    radius: 6
+                                    color: mouse.dpiColors[row.index] || "transparent"
+                                    border.color: Theme.cardBorder; border.width: 1
+                                }
                                 Text {
                                     Layout.preferredWidth: 20
                                     text: (row.index + 1)
@@ -128,6 +170,7 @@ Item {
                                     onClicked: mouse.stageDpiDefault(row.index)
                                 }
                                 PillButton {
+                                    visible: mouse.hasSniper
                                     label: qsTranslate("UI", "Sniper"); highlight: row.isSniper
                                     onClicked: mouse.stageDpiShift(row.index)
                                 }
@@ -157,6 +200,64 @@ Item {
                 }
             }
 
+            // ---- lift-off, debounce, sleep (Model D Wireless) ----
+            Card {
+                visible: mouse.hasExtraPerformance
+                width: parent.width
+                title: qsTranslate("UI", "Performance")
+                GridLayout {
+                    width: parent.width
+                    columns: 2; columnSpacing: 16; rowSpacing: 10
+                    Text {
+                        text: qsTranslate("UI", "Lift-off distance")
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+                    }
+                    Flow {
+                        Layout.fillWidth: true; spacing: 8
+                        PillButton { label: qsTranslate("UI", "Low")
+                                     highlight: page.sensorVal("lift_off", mouse.liftOff) === 0
+                                     onClicked: mouse.stageLiftOff(0) }
+                        PillButton { label: qsTranslate("UI", "High")
+                                     highlight: page.sensorVal("lift_off", mouse.liftOff) === 1
+                                     onClicked: mouse.stageLiftOff(1) }
+                    }
+                    Text {
+                        text: qsTranslate("UI", "Debounce")
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: 10
+                        PillButton { label: "−"; enabled: page.sensorVal("debounce", mouse.debounceMs) > 0
+                                     onClicked: mouse.stageDebounce(page.sensorVal("debounce", mouse.debounceMs) - 1) }
+                        Text {
+                            text: page.sensorVal("debounce", mouse.debounceMs) + " ms"
+                            color: mouse.pendingSensor["debounce"] !== undefined ? Theme.accent : Theme.text
+                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontM; font.weight: Font.DemiBold
+                        }
+                        PillButton { label: "+"; enabled: page.sensorVal("debounce", mouse.debounceMs) < 16
+                                     onClicked: mouse.stageDebounce(page.sensorVal("debounce", mouse.debounceMs) + 1) }
+                        Item { Layout.fillWidth: true }
+                    }
+                    Text {
+                        text: qsTranslate("UI", "Sleep after")
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+                    }
+                    Flow {
+                        Layout.fillWidth: true; spacing: 8
+                        Repeater {
+                            model: mouse.sleepChoices
+                            delegate: PillButton {
+                                required property var modelData
+                                label: modelData === 0 ? qsTranslate("UI", "Never")
+                                                       : modelData + qsTranslate("UI", " min")
+                                highlight: page.sensorVal("sleep", mouse.sleepMinutes) === modelData
+                                onClicked: mouse.stageSleep(modelData)
+                            }
+                        }
+                    }
+                }
+            }
+
             // ---- how it works ----
             Card {
                 width: parent.width
@@ -165,7 +266,9 @@ Item {
                     width: parent.width; wrapMode: Text.WordWrap
                     color: Theme.textDim
                     font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                    text: qsTranslate("UI", "Active is the DPI the mouse boots into. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change. A Sniper button drops to the Sniper stage only while it's held.")
+                    text: mouse.hasSniper
+                          ? qsTranslate("UI", "Active is the DPI the mouse boots into. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change. A Sniper button drops to the Sniper stage only while it's held.")
+                          : qsTranslate("UI", "Active is the DPI the mouse starts in. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change.")
                 }
             }
         }

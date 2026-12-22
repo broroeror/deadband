@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+893"/>
         <source>Left Stick</source>
         <translation>Лівий стік</translation>
     </message>
@@ -149,7 +149,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+29"/>
         <source>Back up to file…</source>
         <translation>Зберегти копію…</translation>
     </message>
@@ -189,7 +189,7 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-605"/>
+        <location filename="../qml/Main.qml" line="-606"/>
         <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>Файли JSON (*.json)</translation>
@@ -202,7 +202,7 @@
     <message>
         <location filename="../qml/App/ButtonsPage.qml" line="+31"/>
         <location line="+231"/>
-        <location filename="../qml/App/MousePage.qml" line="+39"/>
+        <location filename="../qml/App/MousePage.qml" line="+49"/>
         <source>Default</source>
         <translation>Типово</translation>
     </message>
@@ -268,7 +268,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../qml/App/MousePage.qml" line="+65"/>
+        <location filename="../qml/App/MousePage.qml" line="+83"/>
         <source>Assign — </source>
         <translation>Призначити — </translation>
     </message>
@@ -458,6 +458,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+142"/>
         <source>Brightness</source>
         <translation>Яскравість</translation>
     </message>
@@ -553,12 +554,13 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+1014"/>
+        <location filename="../qml/Main.qml" line="+1016"/>
         <source>Presets</source>
         <translation>Шаблони</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-127"/>
         <source>Off</source>
         <translation>Вимк.</translation>
     </message>
@@ -574,6 +576,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+16"/>
+        <location filename="../qml/App/MouseLightsPage.qml" line="+107"/>
         <source>Speed</source>
         <translation>Швидкість</translation>
     </message>
@@ -644,7 +647,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+244"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+253"/>
         <source>Sequence</source>
         <translation>Послідовність</translation>
     </message>
@@ -666,7 +669,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+15"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+219"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+230"/>
         <source>Step </source>
         <translation>Крок </translation>
     </message>
@@ -678,7 +681,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-146"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-157"/>
         <location filename="../qml/App/Theme.qml" line="+95"/>
         <source>Button</source>
         <translation>Кнопка</translation>
@@ -700,7 +703,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+265"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+277"/>
         <source>Duplicate</source>
         <translation>Дублювати</translation>
     </message>
@@ -960,8 +963,8 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+12"/>
-        <source>Your G502 X is connected, but Deadband can&apos;t access it yet.</source>
-        <translation>Вашу G502 X підключено, але Deadband ще не має до неї доступу.</translation>
+        <source>Your %1 is connected, but Deadband can&apos;t access it yet.</source>
+        <translation>%1 підключена, але Deadband поки не має до неї доступу.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -979,18 +982,18 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Надати доступ (одноразово)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>…then replug the mouse. If ratbagd holds the device, stop it first.</source>
         <translation>…потім перепідключіть мишу. Якщо пристрій утримує ratbagd, спершу зупиніть його.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-304"/>
+        <location filename="../qml/Main.qml" line="-305"/>
         <source>Retry</source>
         <translation>Повторити</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseDpiPage.qml" line="+61"/>
+        <location filename="../qml/App/MouseDpiPage.qml" line="+71"/>
         <source>DPI stages</source>
         <translation>Рівні DPI</translation>
     </message>
@@ -1000,12 +1003,17 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation> DPI  ·  крок </translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+10"/>
+        <source>Stages</source>
+        <translation>Рівні</translation>
+    </message>
+    <message>
+        <location line="+87"/>
         <source>Active</source>
         <translation>Основний</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <location filename="../qml/App/MousePage.qml" line="+11"/>
         <source>Sniper</source>
         <translation>Снайперський</translation>
@@ -1016,14 +1024,59 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Частота звітів</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+21"/>
+        <source>Performance</source>
+        <translation>Продуктивність</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Lift-off distance</source>
+        <translation>Висота відриву</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Low</source>
+        <translation>Низька</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>High</source>
+        <translation>Висока</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Debounce</source>
+        <translation>Антибрязкіт</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Sleep after</source>
+        <translation>Сон через</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Never</source>
+        <translation>Ніколи</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source> min</source>
+        <translation> хв</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>How the DPI buttons work</source>
         <translation>Як працюють кнопки DPI</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Active is the DPI the mouse boots into. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change. A Sniper button drops to the Sniper stage only while it&apos;s held.</source>
         <translation>«Основний» — це DPI, з яким миша вмикається. Кнопка, якій призначено DPI вгору / DPI вниз / Перемикання DPI (на вкладці «Кнопки»), перебирає рівні вище — тож задайте їм різні значення, щоб відчути різницю. Кнопка «Снайпер» вмикає снайперський рівень лише поки її утримують.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Active is the DPI the mouse starts in. A button set to DPI Up / DPI Down / DPI Cycle (on the Buttons tab) steps through the stages above — so give them distinct values to feel the change.</source>
+        <translation>Активний — це DPI, з яким миша запускається. Кнопка з дією DPI + / DPI − / Цикл DPI (на вкладці «Кнопки») перемикає рівні вище — задайте їм різні значення, щоб відчути різницю.</translation>
     </message>
     <message>
         <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
@@ -1031,37 +1084,37 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Призначити клавішу</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-555"/>
-        <location line="+469"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-574"/>
+        <location line="+488"/>
         <source>Left Click</source>
         <translation>Ліва кнопка</translation>
     </message>
     <message>
-        <location line="-469"/>
-        <location line="+469"/>
+        <location line="-488"/>
+        <location line="+488"/>
         <source>Right Click</source>
         <translation>Права кнопка</translation>
     </message>
     <message>
-        <location line="-469"/>
-        <location line="+469"/>
+        <location line="-488"/>
+        <location line="+488"/>
         <source>Middle Click</source>
         <translation>Середня кнопка</translation>
     </message>
     <message>
-        <location line="-469"/>
-        <location line="+469"/>
+        <location line="-488"/>
+        <location line="+488"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location line="-469"/>
-        <location line="+469"/>
+        <location line="-488"/>
+        <location line="+488"/>
         <source>Forward</source>
         <translation>Вперед</translation>
     </message>
     <message>
-        <location line="-372"/>
+        <location line="-384"/>
         <source>Mouse </source>
         <translation>Миша </translation>
     </message>
@@ -1072,12 +1125,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+346"/>
+        <location line="+357"/>
         <source>Media</source>
         <translation>Мультимедіа</translation>
     </message>
     <message>
-        <location line="-231"/>
+        <location line="-242"/>
         <source>⏺ Record</source>
         <translation>⏺ Запис</translation>
     </message>
@@ -1122,7 +1175,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Відтворення</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Once</source>
         <translation>Один раз</translation>
     </message>
@@ -1138,11 +1191,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
+        <location line="+1"/>
         <source>Toggle</source>
         <translation>Перемикання</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>One press starts it, the next press stops it. Deadband plays this one, so it only works while Deadband is running (it can stay in the tray, see Settings → General → Startup and tray); otherwise the button does nothing. Some games&apos; anti-cheat dislikes input generated by software.</source>
         <translation>Одне натискання запускає макрос, наступне — зупиняє. Його відтворює Deadband, тому він працює лише поки Deadband запущено (він може лишатися в системному лотку, див. Налаштування → Загальні → Запуск і системний лоток); інакше кнопка нічого не робить. Античити деяких ігор не люблять програмно створене введення.</translation>
     </message>
@@ -1173,6 +1227,11 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+7"/>
+        <source>One press starts it repeating, the next press stops it once the current run finishes. Turning the mouse off also stops it.</source>
+        <translation>Одне натискання запускає повтор, наступне зупиняє його після поточного проходу. Вимкнення миші теж його зупиняє.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.</source>
         <translation>Повторюється після одного натискання, поки ви не натиснете кнопку з дією «Зупинити макроси». Виберіть цю кнопку тут. Вимкнення миші теж його зупиняє.</translation>
     </message>
@@ -1198,12 +1257,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+13"/>
+        <location line="+14"/>
         <source>Key</source>
         <translation>Клавіша</translation>
     </message>
     <message>
-        <location line="-13"/>
+        <location line="-14"/>
         <source>Mouse click</source>
         <translation>Натискання миші</translation>
     </message>
@@ -1219,7 +1278,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Текст</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>    ⌨ Change</source>
         <translation>    ⌨ Змінити</translation>
     </message>
@@ -1359,14 +1418,14 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>■ Зупинити (Esc)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MousePage.qml" line="-60"/>
+        <location filename="../qml/App/MousePage.qml" line="-77"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-920"/>
+        <location filename="../qml/Main.qml" line="-926"/>
         <source>Buttons</source>
         <translation>Кнопки</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+66"/>
         <source>Assign</source>
         <translation>Призначити</translation>
     </message>
@@ -1381,7 +1440,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Вимкнено</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>DPI +</source>
         <translation>DPI +</translation>
     </message>
@@ -1396,7 +1455,22 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Перемикання DPI</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Scroll up</source>
+        <translation>Прокрутка вгору</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Scroll down</source>
+        <translation>Прокрутка вниз</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Profile cycle</source>
+        <translation>Зміна профілю</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Stop macros</source>
         <translation>Зупинити макроси</translation>
     </message>
@@ -1417,7 +1491,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>⌨  Вибрати клавішу…</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>For a multi-step macro, use the Macros tab.</source>
         <translation>Для багатокрокового макросу скористайтеся вкладкою «Макроси».</translation>
     </message>
@@ -1491,7 +1565,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+379"/>
+        <location filename="../qml/Main.qml" line="+385"/>
         <location line="+541"/>
         <source>Configure controller</source>
         <translation>Налаштувати контролер</translation>
@@ -1708,7 +1782,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+759"/>
+        <location filename="../qml/Main.qml" line="+760"/>
         <source>Background</source>
         <translation>Тло</translation>
     </message>
@@ -1861,12 +1935,12 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Тестування…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1302"/>
+        <location filename="../qml/Main.qml" line="-1311"/>
         <source>this profile</source>
         <translation>цей профіль</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Rebinds</source>
         <translation>Призначення</translation>
     </message>
@@ -1887,12 +1961,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+881"/>
+        <location line="+887"/>
         <source>Motion</source>
         <translation>Рух</translation>
     </message>
     <message>
-        <location line="-880"/>
+        <location line="-886"/>
         <source>Device</source>
         <translation>Пристрій</translation>
     </message>
@@ -1903,17 +1977,17 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+854"/>
+        <location line="+860"/>
         <source>Macros</source>
         <translation>Макроси</translation>
     </message>
     <message>
-        <location line="-852"/>
+        <location line="-858"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+143"/>
+        <location line="+148"/>
         <source>Theme imported</source>
         <translation>Тему імпортовано</translation>
     </message>
@@ -2000,7 +2074,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Імпорт теми</translation>
     </message>
     <message>
-        <location line="+170"/>
+        <location line="+171"/>
         <source>Release to games</source>
         <translation>Передати іграм</translation>
     </message>
@@ -2243,7 +2317,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Для налаштування потрібен тимчасовий ексклюзивний доступ до контролера або приймача. Deadband відновлює xpad щоразу, коли ви його звільняєте.</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+114"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
@@ -2293,7 +2367,12 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Ваше стільничне середовище не показує значки в системному лотку, тому ці параметри вимкнено. У GNOME їх додає розширення AppIndicator.</translation>
     </message>
     <message>
-        <location line="-196"/>
+        <location line="+348"/>
+        <source>Mouse backup (%1)</source>
+        <translation>Резервна копія миші (%1)</translation>
+    </message>
+    <message>
+        <location line="-544"/>
         <source>Game profiles</source>
         <translation>Профілі для ігор</translation>
     </message>
@@ -2522,12 +2601,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Резервні копії</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Mouse backup (G502 X)</source>
-        <translation>Копія миші (G502 X)</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>Controller tests</source>
         <translation>Тести контролера</translation>
     </message>
@@ -2772,7 +2846,12 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Більше клавіш (F13–F24, цифровий блок)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="-39"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-40"/>
+        <source>Save all three mouse profiles to one file, or put a saved file back. Restoring replaces everything on the mouse. Lighting is saved as Deadband last set it, because the mouse can&apos;t report it.</source>
+        <translation>Збережіть усі три профілі миші в один файл або поверніть збережений. Відновлення замінює все на миші. Підсвітка зберігається такою, якою її востаннє задав Deadband, бо миша не може її повідомити.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
         <translation>Збережіть усі п’ять профілів миші та всі макроси в один файл або поверніть збережений. Відновлення замінює весь вміст миші; поточні налаштування спершу зберігаються.</translation>
     </message>
@@ -2852,10 +2931,76 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Хвилясті смуги</translation>
     </message>
     <message>
-        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/App/ControllerPicker.qml" line="+151"/>
         <location filename="../qml/Main.qml" line="-117"/>
         <source>not supported yet</source>
         <translation>поки не підтримується</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseLightsPage.qml" line="-107"/>
+        <source>Glorious mode</source>
+        <translation>Режим Glorious</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Seamless breathing</source>
+        <translation>Плавне дихання</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing</source>
+        <translation>Дихання</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Single colour</source>
+        <translation>Один колір</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Breathing single colour</source>
+        <translation>Дихання одним кольором</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tail</source>
+        <translation>Шлейф</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rave</source>
+        <translation>Рейв</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Wave</source>
+        <translation>Хвиля</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Last set by Deadband. The mouse can&apos;t report its lighting, so if another app changed it since, this may be out of date.</source>
+        <translation>Востаннє задано Deadband. Миша не може повідомити свою підсвітку, тож якщо інший застосунок її відтоді змінив, це може бути неактуально.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Deadband hasn&apos;t set this profile&apos;s lighting yet, and the mouse can&apos;t report it. Pick an effect to set it.</source>
+        <translation>Deadband ще не задавав підсвітку цього профілю, а миша не може її повідомити. Виберіть ефект, щоб задати її.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Effect</source>
+        <translation>Ефект</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+4"/>
+        <source>Colour</source>
+        <translation>Колір</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Second colour</source>
+        <translation>Другий колір</translation>
     </message>
 </context>
 </TS>

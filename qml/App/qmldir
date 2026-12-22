@@ -52,3 +52,5 @@ ReportTimingTester 1.0 ReportTimingTester.qml
 FastWheel 1.0 FastWheel.qml
 RowFill 1.0 RowFill.qml
 GameProfilesSection 1.0 GameProfilesSection.qml
+ModelDView 1.0 ModelDView.qml
+MouseLightsPage 1.0 MouseLightsPage.qml

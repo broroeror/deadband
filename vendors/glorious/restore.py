@@ -12,9 +12,10 @@ import os
 import sys
 
 try:
-    from . import models, probe, protocol
+    from . import macros, models, probe, protocol
 except ImportError:                       # run as a script
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import macros
     import models
     import probe
     import protocol
@@ -50,12 +51,19 @@ def differences(want, got):
                         diff.append(f'profile {p} button {b}: {gp.get("buttons", {}).get(b)} (backup {rec})')
             elif gp.get(k) != v:
                 diff.append(f'profile {p} {k}: {gp.get(k)} (backup {v})')
+    for slot, raw in want.get('macros', {}).items():
+        if got.get('macros', {}).get(slot) != raw:
+            diff.append(f'macro slot {slot} differs')
     return diff
 
 
 def restore(link, data):
     if data.get('format') != probe.BACKUP_FORMAT:
         raise ValueError('not a Deadband Glorious backup')
+    # macros first, so the buttons that play them never point at an empty slot
+    for slot, raw in sorted(data.get('macros', {}).items(), key=lambda kv: int(kv[0])):
+        for cls, cmd, args in macros.write_commands(int(slot), bytes.fromhex(raw)):
+            link.ask(cls, cmd, args, size=len(args))
     for name, value in writes(data):
         link.write(name, value)
     return differences(data, probe.read_all(link))

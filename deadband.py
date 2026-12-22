@@ -103,7 +103,14 @@ def main():
     bridge = GamesirBridge()
     engine.rootContext().setContextProperty('bridge', bridge)
     mouse = MouseBridge()
-    engine.rootContext().setContextProperty('mouse', mouse)
+    from glorious_bridge import GloriousBridge
+    from mouse_hub import MouseHub
+    mice = MouseHub([mouse, GloriousBridge()], app)
+    # The mouse pages talk to `mouse`: whichever mouse is shown. Swapping the
+    # context property re-evaluates every binding that uses it.
+    engine.rootContext().setContextProperty('mouse', mice.current)
+    engine.rootContext().setContextProperty('mouseHub', mice)
+    mice.currentChanged.connect(lambda: engine.rootContext().setContextProperty('mouse', mice.current))
     background = Background(app, bridge, start_hidden=OPTIONS.tray,
                             icon_path=icon_path if os.path.exists(icon_path) else None)
     language.languageChanged.connect(background.retranslate)
@@ -117,7 +124,7 @@ def main():
         app.aboutToQuit.connect(toggles.stop)
     engine.rootContext().setContextProperty('background', background)
     from game_profiles import GameProfiles
-    games = GameProfiles(bridge, mouse, app)
+    games = GameProfiles(bridge, mice, app)
     engine.rootContext().setContextProperty('gameProfiles', games)
     engine.rootContext().setContextProperty('appVersion', __version__)
     engine.rootContext().setContextProperty(

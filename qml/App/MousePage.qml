@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Layouts
 
-// G502 X onboard button config — master-detail like the controller ButtonsPage:
+// Mouse onboard button config (G502 X, Model D Wireless) — master-detail like the
+// controller ButtonsPage:
 // pick a button (from the list or the diagram), then assign a target. Each assign
 // calls mouse.remap(), which applies through the backend's backed-up + gated +
 // read-back-verified write. Handles the not-connected / needs-permission states.
@@ -11,6 +12,15 @@ Item {
     property int selIndex: -1
     property string selName: ""
     property string editLayer: "default"        // "default" | "gshift" (alternate bank)
+    // the picture for the mouse being shown; its `buttons` table drives the list
+    readonly property var mv: diagram.item
+    // a different mouse was picked: start with nothing selected
+    property var shownMouse: mouse
+    onShownMouseChanged: { page.selIndex = -1; page.selName = ""; page.editLayer = "default" }
+    Connections {
+        target: mouse
+        function onPresenceChanged() { if (!mouse.hasShiftLayer) page.editLayer = "default" }
+    }
 
     function committedLabel(i) {
         var map = page.editLayer === "gshift" ? mouse.gbindings : mouse.bindings
@@ -32,7 +42,7 @@ Item {
     // Default / G-Shift layer toggle (like the reference's DEFAULT/G-SHIFT switch)
     Row {
         id: layerToggle
-        visible: mouse.present && !mouse.needsProfileSetup
+        visible: mouse.present && !mouse.needsProfileSetup && mouse.hasShiftLayer
         anchors.top: parent.top; anchors.topMargin: 14
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 8
@@ -43,7 +53,8 @@ Item {
     }
 
     RowLayout {
-        anchors.top: layerToggle.bottom; anchors.topMargin: 12
+        anchors.top: layerToggle.visible ? layerToggle.bottom : parent.top
+        anchors.topMargin: layerToggle.visible ? 12 : 14
         anchors.left: parent.left; anchors.right: parent.right
         anchors.bottom: pbar.visible ? pbar.top : parent.bottom
         anchors.leftMargin: 20; anchors.rightMargin: 20; anchors.bottomMargin: 20
@@ -57,7 +68,7 @@ Item {
             Column {
                 width: parent.width; spacing: 5
                 Repeater {
-                    model: mv.buttons
+                    model: page.mv ? page.mv.buttons : []
                     delegate: Rectangle {
                         required property var modelData
                         width: parent.width; height: 32; radius: 6
@@ -87,14 +98,31 @@ Item {
         Item {
             Layout.fillWidth: true; Layout.fillHeight: true
             Layout.horizontalStretchFactor: 2
-            MouseView {
-                id: mv
+            Loader {
+                id: diagram
                 anchors.centerIn: parent
                 height: Math.min(parent.height - 16, 480)
-                width: height * aspect
-                selectedIndex: page.selIndex
-                onButtonActivated: function (index, name) {
-                    page.selIndex = index; page.selName = name
+                width: item ? height * item.aspect : 0
+                sourceComponent: mouse.kind === "glorious" ? modelDComp : g502Comp
+            }
+            Component {
+                id: g502Comp
+                MouseView {
+                    selectedIndex: page.selIndex
+                    onButtonActivated: function (index, name) {
+                        page.selIndex = index; page.selName = name
+                    }
+                }
+            }
+            Component {
+                id: modelDComp
+                ModelDView {
+                    selectedIndex: page.selIndex
+                    lightsOn: !(mouse.lights.known && mouse.lights.effect === 0)
+                    stripColor: mouse.lights.known && mouse.lights.color ? mouse.lights.color : Theme.accent
+                    onButtonActivated: function (index, name) {
+                        page.selIndex = index; page.selName = name
+                    }
                 }
             }
         }
@@ -112,16 +140,23 @@ Item {
                 Flow {
                     width: parent.width; spacing: 6
                     PillButton { label: qsTranslate("UI", "Disabled");  onClicked: page.stage("disabled") }
-                    PillButton { label: qsTranslate("UI", "Sniper");    onClicked: page.stage("sniper") }
+                    PillButton { label: qsTranslate("UI", "Sniper"); visible: mouse.hasSniper
+                                 onClicked: page.stage("sniper") }
                     PillButton {
-                        label: "G-Shift"; visible: page.editLayer === "default"
+                        label: "G-Shift"; visible: page.editLayer === "default" && mouse.hasShiftLayer
                         onClicked: page.stage("gshift-hold")     // makes this button the G-Shift trigger
                     }
                     PillButton { label: qsTranslate("UI", "DPI +");     onClicked: page.stage("dpi-up") }
                     PillButton { label: qsTranslate("UI", "DPI −");     onClicked: page.stage("dpi-down") }
                     PillButton { label: qsTranslate("UI", "DPI cycle"); onClicked: page.stage("dpi-cycle") }
+                    PillButton { label: qsTranslate("UI", "Scroll up"); visible: mouse.kind === "glorious"
+                                 onClicked: page.stage("scroll-up") }
+                    PillButton { label: qsTranslate("UI", "Scroll down"); visible: mouse.kind === "glorious"
+                                 onClicked: page.stage("scroll-down") }
+                    PillButton { label: qsTranslate("UI", "Profile cycle"); visible: mouse.kind === "glorious"
+                                 onClicked: page.stage("profile-cycle") }
                     PillButton {
-                        label: qsTranslate("UI", "Stop macros"); visible: page.editLayer === "default"
+                        label: qsTranslate("UI", "Stop macros"); visible: page.editLayer === "default" && mouse.hasMacros
                         onClicked: page.stage("stop-macros")     // ends a macro set to repeat until stopped
                     }
                 }
@@ -150,6 +185,7 @@ Item {
                 }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap; topPadding: 2
+                    visible: mouse.hasMacros
                     text: qsTranslate("UI", "For a multi-step macro, use the Macros tab.")
                     color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                 }

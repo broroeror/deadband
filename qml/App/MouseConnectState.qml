@@ -42,7 +42,7 @@ ColumnLayout {
         horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
         font.family: Theme.fontFamily; font.pixelSize: Theme.fontL; color: Theme.text
         text: mouse.permission === "no-access"
-                ? qsTranslate("UI", "Your G502 X is connected, but Deadband can't access it yet.")
+                ? qsTranslate("UI", "Your %1 is connected, but Deadband can't access it yet.").arg(mouse.modelName)
                 : mouse.permission === "absent"
                 ? qsTranslate("UI", "Connect your Logitech G502 X to configure it.")
                 : qsTranslate("UI", "Looking for a G502 X…")
@@ -54,7 +54,9 @@ ColumnLayout {
         Text {
             width: parent.width; wrapMode: Text.WrapAnywhere
             color: Theme.textDim; font.family: "monospace"; font.pixelSize: Theme.fontS
-            text: "sudo cp packaging/udev/70-deadband-g502x.rules /etc/udev/rules.d/\n"
+            text: "sudo cp packaging/udev/" + (mouse.kind === "glorious" ? "70-deadband-glorious.rules"
+                                                                       : "70-deadband-g502x.rules")
+                + " /etc/udev/rules.d/\n"
                 + "sudo udevadm control --reload && sudo udevadm trigger"
         }
         Text {
