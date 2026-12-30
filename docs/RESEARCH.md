@@ -127,6 +127,44 @@ directional/mouse stick output, G7 motion configuration, Bluetooth, and the nati
 `1022` protocol. Protocol mapping was cross-checked against the Apache-licensed
 `pyg7` research in [questionablesyntax/g7ctl](https://github.com/questionablesyntax/g7ctl).
 
+### Windows captures on the G7 Pro and G7 Pro 8K Phantom Blade Zero
+
+One controller and its own 2.4 GHz receiver were tested per model. The Windows
+captures show USB traffic over a cable or between the host and the receiver.
+Byte offsets below start at zero and include the report ID.
+
+| Model | Cable / receiver (VID `3537`) | Controller firmware | Receiver firmware |
+| --- | --- | --- | --- |
+| G7 Pro (Nexus 2.6.7.0) | `105d` / `105e` | 6.2.8 → 6.3.9 | 6.0.7 → 6.1.5 |
+| G7 Pro 8K Phantom Blade Zero (Connect) | `0927` / `0928` | 2.2.9 → 2.4.2 | 1.3.7 → 1.4.2 |
+
+**Version replies.** Read UTF-16LE digits starting at byte 5 of the G7 Pro
+`10 00 <seq> 3c 0a` reply and byte 2 of the 8K `10 0a` reply. Preserve leading
+zeros. The first four digits identify the controller. Over the receiver, four
+more identify the receiver. On the 8K, the reply changed from `02290137` to
+`02290142` after the receiver update and to `02420142` after the controller
+update. The receiver's USB revision stayed at `0142` across that last change.
+
+**G7 Pro profile writes.** For one LT change, Nexus wrote nine blocks covering
+bank 1 offsets 36–479 (444 bytes). Undo restored only offset 36. A subsequent
+read still differed from the baseline at 123 other offsets in bank 1. This
+happened before either firmware update. Compare the whole bank when testing
+round trips, including fields outside the edited control.
+
+**8K motion timing.** The 16-bit little-endian counter at bytes 10–11 of
+report `0x12` wraps. Summing consecutive deltas modulo 65,536 over stable
+windows gave about 216,000 ticks/s at settings of 250, 1,000 and 4,000 Hz,
+then 476,000 ticks/s at 8,000 Hz. At 8,000 Hz the median step was 952 ticks
+in 2 ms over cable and 1,904 ticks in 4 ms over the receiver. These intervals
+measure extended reports. Gamepad polling throughput was not measured.
+
+**8K mode retention on Linux.** After both updates, the Phantom Blade Zero
+returned to XInput without a button combination. With the receiver plugged
+in, the observed sequence was `0928` → `0575` (standby) → `0928`. It also
+started in XInput after a longer shutdown of the controller with the receiver
+unplugged and reconnected. Both observations are from one setup with the USB
+compatibility setting enabled. Which component retains the mode is unknown.
+
 ---
 
 ## GameSir Tarantula Pro 8K — supported in PC mode (`3537:103d`)
