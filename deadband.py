@@ -59,6 +59,7 @@ from reader import read_controller, press_select_loop, release_controller
 from bridge import GamesirBridge
 from mouse_bridge import MouseBridge
 from t3pro_gui import T3ProBridge
+from u2_gui import Ultimate2Bridge
 from i18n import LanguageManager
 from background import Background
 from settings_migration import migrate_settings
@@ -114,6 +115,8 @@ def main():
     mice.currentChanged.connect(lambda: engine.rootContext().setContextProperty('mouse', mice.current))
     t3 = T3ProBridge()          # original Tarantula Pro (its own protocol and device tab)
     engine.rootContext().setContextProperty('t3', t3)
+    u2 = Ultimate2Bridge()      # 8BitDo Ultimate 2 Wireless (its own protocol and device tab)
+    engine.rootContext().setContextProperty('u2', u2)
     background = Background(app, bridge, start_hidden=OPTIONS.tray,
                             icon_path=icon_path if os.path.exists(icon_path) else None)
     language.languageChanged.connect(background.retranslate)

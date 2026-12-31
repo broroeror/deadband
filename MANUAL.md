@@ -12,6 +12,7 @@ the app's architecture, and reverse-engineering findings, see
 - [Using the app](#using-the-app) — every feature, what it does and how to use it
 - [The mouse (G502 X)](#the-mouse-g502-x) — profiles, buttons, DPI, and macros
 - [The Glorious Model D Wireless](#the-glorious-model-d-wireless) — buttons, macros, DPI, performance, and lighting
+- [The 8BitDo Ultimate 2](#the-8bitdo-ultimate-2) — profiles, rebinds, gyro, lights
 - [Troubleshooting & recovery](#troubleshooting--recovery) — when something isn't working
 - [FAQ](#faq) — the questions that come up
 
@@ -391,6 +392,35 @@ says **Last set by Deadband** when it knows, and asks you to pick an effect when
 doesn't. If you change the lighting with another app (Glorious CORE on Windows, say),
 Deadband won't know until you set it here again. Backups include the remembered
 lighting and put it back on restore.
+
+## The 8BitDo Ultimate 2
+
+Plug in the **2.4 GHz receiver** and turn the controller on with **Home**: it
+needs to be in XInput mode (the receiver then shows up as `2dc8:310b`). Pick
+**Ultimate 2** from the device selector. A controller that is off or asleep
+drops out of the selector and comes back by itself when you wake it up.
+
+Everything is stored on the controller, so it follows it to another machine:
+
+- **Profiles.** Three custom profiles plus the built-in one, which can't be
+  edited. Create a profile on the **Profiles** page (or with the button on any
+  page) and use it; the other pages edit the profile picked at the top.
+  Changes are written when you press **Save to the controller**, and each save
+  is read back to confirm it.
+- **Rebinds.** Any button to any other button, a stick direction or turbo. The
+  back paddles **PR / PL** and the small **L4 / R4** buttons have no input of
+  their own in XInput: they only do something once mapped here, and they can
+  press up to four buttons at once.
+- **Sticks, Motion, Vibration.** Stick and trigger ranges, inversions and swaps;
+  the gyro moving a stick (held or toggled by a button); grip and trigger
+  rumble.
+- **Lights.** The theme applies at once to every profile; the colours belong to
+  the profile and show as soon as you save them.
+- **Device.** Battery, firmware and backups. The whole configuration was saved
+  the first time the controller was found; **Restore** puts any backup back.
+
+With two receivers plugged in, the selector lists both ("Ultimate 2 #1", "#2").
+The protocol details are in [docs/8BITDO.md](docs/8BITDO.md).
 
 ## Troubleshooting & recovery
 

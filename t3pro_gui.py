@@ -94,9 +94,15 @@ def steps_from_events(events):
             for i, (names, start, end) in enumerate(runs)]
 
 
+def usb_port(node):
+    """Sort key: the hidraw node's place in the USB tree, stable across replugs."""
+    return os.path.realpath('/sys/class/hidraw/' + os.path.basename(node) + '/device')
+
+
 class T3ProBridge(QObject):
     presenceChanged = Signal()
     stateChanged = Signal()
+    devicesChanged = Signal()            # how many pads of this model, which one is shown
     busyChanged = Signal()
     recordingChanged = Signal()
     recorded = Signal(str, list)         # macro key, steps for the editor
@@ -106,7 +112,9 @@ class T3ProBridge(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._present = False
-        self._nodes = ()                 # dongle nodes at the last poll
+        self._nodes = ()
+        self._chosen = None              # node picked when there are several, else the first that answers
+        self._path = None                # node of the pad shown                 # dongle nodes at the last poll
         self._other_model = False        # they answered, and it's not this pad
         self._identifying = False
         self._busy = False
@@ -132,10 +140,11 @@ class T3ProBridge(QObject):
     # ---------------------------------------------------------------- worker
     def _worker(self):
         while True:
-            fn, ok_msg, identify, nodes = self._jobs.get()
+            fn, ok_msg, identify, nodes, chosen = self._jobs.get()
             result = {'ok_msg': ok_msg, 'identify': identify, 'nodes': nodes}
             try:
-                with p.open_pad(timeout=0.4) as t:
+                with p.open_pad(chosen, timeout=0.4) as t:
+                    result['path'] = t.path
                     result.update(fn(t) or {})
             except p.NotATarantulaPro as e:
                 result.update(error=str(e), other_model=True)
@@ -148,7 +157,7 @@ class T3ProBridge(QObject):
     def _submit(self, fn, ok_msg='', identify=False):
         self._pending += 1
         self._set_busy(True)
-        self._jobs.put((fn, ok_msg, identify, self._nodes))
+        self._jobs.put((fn, ok_msg, identify, self._nodes, self._chosen))
 
     def _set_busy(self, b):
         if b != self._busy:
@@ -164,7 +173,9 @@ class T3ProBridge(QObject):
         if r.get('identify'):
             self._identifying = False
             if 'error' not in r and same_dongle:
+                self._path = r.get('path')
                 self._set_present(True)
+                self.devicesChanged.emit()
         if r.get('other_model') and same_dongle:    # e.g. a Super Nova now behind the dongle
             self._other_model = True
             self._set_present(False)
@@ -237,9 +248,10 @@ class T3ProBridge(QObject):
 
     @staticmethod
     def _current_nodes():
-        """Nodes plus their creation time, so a replug under the same name counts."""
+        """Nodes plus their creation time, so a replug under the same name counts.
+        In USB port order, so "Tarantula Pro 2" stays the same dongle."""
         out = []
-        for path in p.find_nodes():
+        for path in sorted(p.find_nodes(), key=usb_port):
             try:
                 out.append((path, os.stat(path).st_ctime_ns))
             except OSError:
@@ -250,12 +262,40 @@ class T3ProBridge(QObject):
         nodes = self._current_nodes()
         if nodes != self._nodes:
             self._nodes = nodes
+            if self._chosen not in [n for n, _ in nodes]:
+                self._chosen = None
             self._other_model = False
             self._set_present(False)
+            self.devicesChanged.emit()
         # a pad that is off or asleep gets asked again on the next poll
         if nodes and not self._present and not self._other_model and not self._identifying:
             self._identifying = True
             self._submit(self._read_all, identify=True)
+
+    # ---------------------------------------------------------------- several pads
+    @Property(int, notify=devicesChanged)
+    def deviceCount(self):
+        return len(self._nodes)
+
+    @Property(int, notify=devicesChanged)
+    def deviceIndex(self):
+        paths = [n for n, _ in self._nodes]
+        cur = self._chosen or (self._path if self._present else None)
+        return paths.index(cur) if cur in paths else -1
+
+    @Slot(int)
+    def selectDevice(self, i):
+        """Show the pad behind the i-th dongle (USB port order)."""
+        if not 0 <= i < len(self._nodes) or self._nodes[i][0] == self._chosen:
+            return
+        self._chosen = self._nodes[i][0]
+        if self._present and self._path == self._chosen:     # already the one shown
+            self.devicesChanged.emit()
+            return
+        self._other_model = False
+        self._set_present(False)
+        self.devicesChanged.emit()
+        self._poll()
 
     # ---------------------------------------------------------------- properties
     @Property(bool, notify=presenceChanged)

@@ -19,6 +19,7 @@ class FakeTarantula(p.Tarantula):
 
     def __init__(self, remember=False):
         self.sent, self._confirmed, self.remember, self.store = [], True, remember, {}
+        self.path = '/dev/hidraw7'
 
     def close(self):
         pass
@@ -127,11 +128,36 @@ class T3ProBridgeTests(unittest.TestCase):
         self.messages = []
         self.bridge.message.connect(lambda text, err: self.messages.append((text, err)))
 
-    def open_pad(self, **_kw):
+    def open_pad(self, only=None, **_kw):
         self.opened += 1
+        self.asked_for = only
         if self.answer is not None:
             raise self.answer
+        if only is not None:
+            self.pad.path = only
         return self.pad
+
+    def test_two_dongles_are_listed_and_either_can_be_shown(self):
+        self.nodes = [('/dev/hidraw7', 1), ('/dev/hidraw9', 1)]
+        self.poll()
+        self.assertTrue(self.bridge.present)
+        self.assertEqual(self.bridge.deviceCount, 2)
+        self.assertEqual(self.bridge.deviceIndex, 0)       # the first that answered
+        self.bridge.selectDevice(0)                        # the one shown: no reset
+        self.assertTrue(self.bridge.present)
+        self.assertIsNone(self.asked_for)
+        self.bridge.selectDevice(1)
+        end = time.time() + 5
+        while (self.bridge.busy or not self.bridge.present) and time.time() < end:
+            self.app.processEvents()
+        self.assertEqual(self.asked_for, '/dev/hidraw9')
+        self.assertEqual(self.bridge.deviceIndex, 1)
+        self.bridge.selectDevice(5)                        # out of range: ignored
+        self.assertEqual(self.bridge.deviceIndex, 1)
+        self.nodes = [('/dev/hidraw7', 1)]                 # the chosen dongle is unplugged
+        self.poll()
+        self.assertIsNone(self.bridge._chosen)
+        self.assertEqual(self.asked_for, None)
 
     def poll(self):
         self.bridge._poll()

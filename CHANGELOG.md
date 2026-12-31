@@ -58,6 +58,16 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   the Tarantula Pro) in the device menu once, and the next start opens on it as
   soon as it shows up. A device that only turns up later, such as a wireless
   mouse waking up minutes in, doesn't take over the page you're on.
+- **8BitDo Ultimate 2 Wireless** through its 2.4 GHz receiver (`2dc8:310b`, XInput
+  mode), in its own device tab: create, use and rename the pad's three profiles;
+  rebinds for every button, with PR/PL/L4/R4 able to press up to four buttons at
+  once; stick and trigger ranges, inversions and swaps; grip and trigger rumble;
+  gyro to a stick; light themes and colours; backups and restore (the whole
+  record is kept the first time a pad shows up). The protocol was worked out by
+  [8bitdo-ultimate2-linux](https://github.com/MiguelSanzBr/8bitdo-ultimate2-linux)
+  (Miguel Sanz, MIT); see `docs/8BITDO.md`.
+- **Two pads of the same model**: with two Tarantula Pro dongles or two Ultimate 2
+  receivers plugged in, the device picker lists each ("#1", "#2", USB port order).
 
 ### Fixed
 - **Game profiles: a G7 Pro 8K PC in its dock, or a sleeping controller, is now

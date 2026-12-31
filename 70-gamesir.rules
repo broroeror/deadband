@@ -1,6 +1,6 @@
 # Grant the logged-in desktop user access to the GameSir Cyclone 2 vendor HID
 # interface, so the app runs WITHOUT sudo. Scoped to GameSir's USB vendor id
-# (0x3537) only - no other device is affected.
+# (0x3537), plus the one 8BitDo Ultimate 2 product id at the end - no other device is affected.
 #
 # Install:
 #   sudo cp 70-gamesir.rules /etc/udev/rules.d/
@@ -79,3 +79,7 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="1069", TAG+="uaccess
 # G7 HE (firmware 6.64): wired Xbox GIP identity (1065), verified for SE-family
 # configuration over interface 0.
 SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="1065", TAG+="uaccess"
+
+# 8BitDo Ultimate 2 Wireless: the receiver (or the pad) in XInput mode carries the
+# configuration channel on a hidraw node. Scoped to that one product id.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2dc8", ATTRS{idProduct}=="310b", TAG+="uaccess"

@@ -62,3 +62,11 @@ T3OutputPicker 1.0 T3OutputPicker.qml
 T3RemapPage 1.0 T3RemapPage.qml
 T3MotionPage 1.0 T3MotionPage.qml
 T3DevicePage 1.0 T3DevicePage.qml
+U2Page 1.0 U2Page.qml
+U2ProfilesPage 1.0 U2ProfilesPage.qml
+U2RemapPage 1.0 U2RemapPage.qml
+U2SticksPage 1.0 U2SticksPage.qml
+U2VibrationPage 1.0 U2VibrationPage.qml
+U2MotionPage 1.0 U2MotionPage.qml
+U2LightsPage 1.0 U2LightsPage.qml
+U2DevicePage 1.0 U2DevicePage.qml

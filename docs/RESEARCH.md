@@ -25,7 +25,7 @@ re-tread them. This is a hobby RE effort; corrections and additions welcome.
 | **Tarantula Pro (original)** | `103e` (2.4 GHz dongle, XInput mode; shared with the Super Nova) · `1050` (wired, input-only) | ✅ mainline `xpad` + hidraw | ✅ lights, rebinds, macros, pad-side gyro, layout, vibration — report `07`/`06` on vendor page `0xffa0`; see [T3PRO.md](T3PRO.md) | **Supported**, writes read back on a real pad (dongle) |
 | **Super Nova** | `103e` (2.4 GHz dongle, PC mode; shared with the T3 Pro) · `100e` (wired, input-only) | ✅ mainline `xpad` + hidraw | ✅ remaps, vibration, stick/trigger deadzones (app and `supernova_tool.py`) — report `07`/`06` on vendor page `0xffa0`, its own protocol family | **Write round-trip verified on a real pad (dongle)** |
 | **G502 X LIGHTSPEED** *(Logitech, VID 0x046d)* | `c098` (wired) · `409f` / `c547` (receiver) | ✅ standard HID | ✅ full — profiles, G-Shift, DPI, macros | **Fully supported** |
-| 8BitDo *(future)* | — | — | — | Not started |
+| **Ultimate 2 Wireless** *(8BitDo, VID 0x2DC8)* | `310b` (2.4 GHz receiver, XInput) · `6013` (receiver with no XInput pad, or the dock: left alone) · `6012` (DInput, no config) | ✅ mainline `xpad` | ✅ three profiles: rebinds incl. PR/PL/L4/R4 and combinations, sticks, triggers, rumble, trigger rumble, gyro to stick, light themes and colours, backups — protocol from [8bitdo-ultimate2-linux](https://github.com/MiguelSanzBr/8bitdo-ultimate2-linux); see [8BITDO.md](8BITDO.md) | **Supported**, every write read back on a real pad (receiver), restored byte for byte |
 
 The shared thread: **GameSir's config protocol is a register read/write protocol on
 HID report `0x0F`**, the same across the family — only the framing and the transport
@@ -551,7 +551,9 @@ steps per typed character.
   360 protocol — no input in games (#14). The fix belongs in xpad (match on the
   interface class, as its vendor-wide GameSir entries already do); a good
   upstream contribution.
-- **8BitDo controllers.** Planned; not started.
+- **8BitDo controllers.** The Ultimate 2 Wireless is supported through its
+  receiver in XInput ([8BITDO.md](8BITDO.md)). Its pad on a USB cable, and other
+  8BitDo models, have not been tried.
 
 ---
 

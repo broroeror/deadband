@@ -3614,5 +3614,353 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <source>Add a profile: copies the selected profile into the next empty slot</source>
         <translation>Ajouter un profil : copie le profil sélectionné dans le prochain emplacement libre</translation>
     </message>
+    <message>
+        <source>Receiver firmware</source>
+        <translation>Receiver firmware</translation>
+    </message>
+    <message>
+        <source>Backups</source>
+        <translation>Backups</translation>
+    </message>
+    <message>
+        <source>A backup holds all three profiles and the controller's settings. One was saved the first time this controller was found. Folder: %1</source>
+        <translation>A backup holds all three profiles and the controller's settings. One was saved the first time this controller was found. Folder: %1</translation>
+    </message>
+    <message>
+        <source>Back up now</source>
+        <translation>Back up now</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Light theme</source>
+        <translation>Light theme</translation>
+    </message>
+    <message>
+        <source>The theme applies right away to every profile. The colours below are this profile's.</source>
+        <translation>The theme applies right away to every profile. The colours below are this profile's.</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dynamic</translation>
+    </message>
+    <message>
+        <source>Wheel</source>
+        <translation>Wheel</translation>
+    </message>
+    <message>
+        <source>Every LED</source>
+        <translation>Every LED</translation>
+    </message>
+    <message>
+        <source>One colour for all 24 LEDs of both rings.</source>
+        <translation>One colour for all 24 LEDs of both rings.</translation>
+    </message>
+    <message>
+        <source>Gyro</source>
+        <translation>Gyro</translation>
+    </message>
+    <message>
+        <source>The controller moves the chosen stick as you turn it, so it works in any game.</source>
+        <translation>The controller moves the chosen stick as you turn it, so it works in any game.</translation>
+    </message>
+    <message>
+        <source>While holding the button</source>
+        <translation>While holding the button</translation>
+    </message>
+    <message>
+        <source>On/off with the button</source>
+        <translation>On/off with the button</translation>
+    </message>
+    <message>
+        <source>Deadzone compensation</source>
+        <translation>Deadzone compensation</translation>
+    </message>
+    <message>
+        <source>Deadzone compensation skips the game's stick deadzone, so small movements of the controller still register.</source>
+        <translation>Deadzone compensation skips the game's stick deadzone, so small movements of the controller still register.</translation>
+    </message>
+    <message>
+        <source>8BitDo Ultimate 2 not found. Plug its 2.4 GHz receiver in (XInput mode) and turn the controller on.</source>
+        <translation>8BitDo Ultimate 2 not found. Plug its 2.4 GHz receiver in (XInput mode) and turn the controller on.</translation>
+    </message>
+    <message>
+        <source>Editing profile</source>
+        <translation>Editing profile</translation>
+    </message>
+    <message>
+        <source>No custom profile yet</source>
+        <translation>No custom profile yet</translation>
+    </message>
+    <message>
+        <source>The controller is using its built-in profile, which can't be changed. Create a profile to set buttons, sticks, triggers, rumble, gyro and lights; the Profiles tab lets you switch back at any time.</source>
+        <translation>The controller is using its built-in profile, which can't be changed. Create a profile to set buttons, sticks, triggers, rumble, gyro and lights; the Profiles tab lets you switch back at any time.</translation>
+    </message>
+    <message>
+        <source>Create profile 1 and use it</source>
+        <translation>Create profile 1 and use it</translation>
+    </message>
+    <message>
+        <source>Save to the controller</source>
+        <translation>Save to the controller</translation>
+    </message>
+    <message>
+        <source>Profiles stored in the controller</source>
+        <translation>Profiles stored in the controller</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>Slot %1</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(empty)</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Create</translation>
+    </message>
+    <message>
+        <source>In use</source>
+        <translation>In use</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Use</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Built-in profile in use</source>
+        <translation>Built-in profile in use</translation>
+    </message>
+    <message>
+        <source>Use the built-in profile</source>
+        <translation>Use the built-in profile</translation>
+    </message>
+    <message>
+        <source>The built-in profile is the controller's own setup and can't be edited. A new profile starts with every button as itself and the extra buttons (PR, PL, L4, R4) doing nothing.</source>
+        <translation>The built-in profile is the controller's own setup and can't be edited. A new profile starts with every button as itself and the extra buttons (PR, PL, L4, R4) doing nothing.</translation>
+    </message>
+    <message>
+        <source>Turbo (single)</source>
+        <translation>Turbo (single)</translation>
+    </message>
+    <message>
+        <source>Turbo (auto)</source>
+        <translation>Turbo (auto)</translation>
+    </message>
+    <message>
+        <source>Screenshot</source>
+        <translation>Screenshot</translation>
+    </message>
+    <message>
+        <source>D-pad up</source>
+        <translation>D-pad up</translation>
+    </message>
+    <message>
+        <source>D-pad down</source>
+        <translation>D-pad down</translation>
+    </message>
+    <message>
+        <source>D-pad left</source>
+        <translation>D-pad left</translation>
+    </message>
+    <message>
+        <source>D-pad right</source>
+        <translation>D-pad right</translation>
+    </message>
+    <message>
+        <source>Left stick up</source>
+        <translation>Left stick up</translation>
+    </message>
+    <message>
+        <source>Left stick down</source>
+        <translation>Left stick down</translation>
+    </message>
+    <message>
+        <source>Left stick left</source>
+        <translation>Left stick left</translation>
+    </message>
+    <message>
+        <source>Left stick right</source>
+        <translation>Left stick right</translation>
+    </message>
+    <message>
+        <source>Right stick up</source>
+        <translation>Right stick up</translation>
+    </message>
+    <message>
+        <source>Right stick down</source>
+        <translation>Right stick down</translation>
+    </message>
+    <message>
+        <source>Right stick left</source>
+        <translation>Right stick left</translation>
+    </message>
+    <message>
+        <source>Right stick right</source>
+        <translation>Right stick right</translation>
+    </message>
+    <message>
+        <source>%1 sends</source>
+        <translation>%1 sends</translation>
+    </message>
+    <message>
+        <source>Several buttons at once</source>
+        <translation>Several buttons at once</translation>
+    </message>
+    <message>
+        <source>Pick up to four; %1 presses them together.</source>
+        <translation>Pick up to four; %1 presses them together.</translation>
+    </message>
+    <message>
+        <source>About the extra buttons</source>
+        <translation>About the extra buttons</translation>
+    </message>
+    <message>
+        <source>PR and PL are the back paddles, L4 and R4 the small buttons beside the bumpers. In XInput mode they have no input of their own: they only do something when mapped here.</source>
+        <translation>PR and PL are the back paddles, L4 and R4 the small buttons beside the bumpers. In XInput mode they have no input of their own: they only do something when mapped here.</translation>
+    </message>
+    <message>
+        <source>Inner deadzone</source>
+        <translation>Inner deadzone</translation>
+    </message>
+    <message>
+        <source>Outer range</source>
+        <translation>Outer range</translation>
+    </message>
+    <message>
+        <source>Left trigger (LT)</source>
+        <translation>Left trigger (LT)</translation>
+    </message>
+    <message>
+        <source>Right trigger (RT)</source>
+        <translation>Right trigger (RT)</translation>
+    </message>
+    <message>
+        <source>Start (deadzone)</source>
+        <translation>Start (deadzone)</translation>
+    </message>
+    <message>
+        <source>End (full press)</source>
+        <translation>End (full press)</translation>
+    </message>
+    <message>
+        <source>Swaps</source>
+        <translation>Swaps</translation>
+    </message>
+    <message>
+        <source>Swap the sticks</source>
+        <translation>Swap the sticks</translation>
+    </message>
+    <message>
+        <source>Swap the triggers</source>
+        <translation>Swap the triggers</translation>
+    </message>
+    <message>
+        <source>Swap the left stick and the d-pad</source>
+        <translation>Swap the left stick and the d-pad</translation>
+    </message>
+    <message>
+        <source>Grip motors</source>
+        <translation>Grip motors</translation>
+    </message>
+    <message>
+        <source>0 % turns that motor off.</source>
+        <translation>0 % turns that motor off.</translation>
+    </message>
+    <message>
+        <source>Trigger rumble</source>
+        <translation>Trigger rumble</translation>
+    </message>
+    <message>
+        <source>Rumble in the triggers</source>
+        <translation>Rumble in the triggers</translation>
+    </message>
+    <message>
+        <source>%1 from</source>
+        <translation>%1 from</translation>
+    </message>
+    <message>
+        <source>%1 to</source>
+        <translation>%1 to</translation>
+    </message>
+    <message>
+        <source>Turns the game's rumble into rumble in the triggers, over this part of their travel.</source>
+        <translation>Turns the game's rumble into rumble in the triggers, over this part of their travel.</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Profiles</translation>
+    </message>
+    <message>
+        <source>Saved a backup of the controller settings to %1</source>
+        <translation>Saved a backup of the controller settings to %1</translation>
+    </message>
+    <message>
+        <source>The controller did not keep the new profile</source>
+        <translation>The controller did not keep the new profile</translation>
+    </message>
+    <message>
+        <source>The controller kept the profile</source>
+        <translation>The controller kept the profile</translation>
+    </message>
+    <message>
+        <source>The controller kept another active profile</source>
+        <translation>The controller kept another active profile</translation>
+    </message>
+    <message>
+        <source>The controller kept another name</source>
+        <translation>The controller kept another name</translation>
+    </message>
+    <message>
+        <source>The controller kept different settings</source>
+        <translation>The controller kept different settings</translation>
+    </message>
+    <message>
+        <source>The controller kept another light theme</source>
+        <translation>The controller kept another light theme</translation>
+    </message>
+    <message>
+        <source>Profile created</source>
+        <translation>Profile created</translation>
+    </message>
+    <message>
+        <source>Profile deleted</source>
+        <translation>Profile deleted</translation>
+    </message>
+    <message>
+        <source>Profile activated</source>
+        <translation>Profile activated</translation>
+    </message>
+    <message>
+        <source>Profile renamed</source>
+        <translation>Profile renamed</translation>
+    </message>
+    <message>
+        <source>Profile saved</source>
+        <translation>Profile saved</translation>
+    </message>
+    <message>
+        <source>Light theme set</source>
+        <translation>Light theme set</translation>
+    </message>
+    <message>
+        <source>Backup restored</source>
+        <translation>Backup restored</translation>
+    </message>
 </context>
 </TS>

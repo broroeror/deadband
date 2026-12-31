@@ -3614,5 +3614,353 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <source>Add a profile: copies the selected profile into the next empty slot</source>
         <translation>Adicionar um perfil: copia o perfil selecionado para o próximo espaço livre</translation>
     </message>
+    <message>
+        <source>Receiver firmware</source>
+        <translation>Firmware do receptor</translation>
+    </message>
+    <message>
+        <source>Backups</source>
+        <translation>Backups</translation>
+    </message>
+    <message>
+        <source>A backup holds all three profiles and the controller's settings. One was saved the first time this controller was found. Folder: %1</source>
+        <translation>Um backup guarda os três perfis e as configurações do controle. Um foi salvo na primeira vez que este controle foi encontrado. Pasta: %1</translation>
+    </message>
+    <message>
+        <source>Back up now</source>
+        <translation>Fazer backup agora</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>Light theme</source>
+        <translation>Tema de luz</translation>
+    </message>
+    <message>
+        <source>The theme applies right away to every profile. The colours below are this profile's.</source>
+        <translation>O tema vale na hora para todos os perfis. As cores abaixo são deste perfil.</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dinâmico</translation>
+    </message>
+    <message>
+        <source>Wheel</source>
+        <translation>Roda</translation>
+    </message>
+    <message>
+        <source>Every LED</source>
+        <translation>Todos os LEDs</translation>
+    </message>
+    <message>
+        <source>One colour for all 24 LEDs of both rings.</source>
+        <translation>Uma cor para os 24 LEDs dos dois anéis.</translation>
+    </message>
+    <message>
+        <source>Gyro</source>
+        <translation>Gyro</translation>
+    </message>
+    <message>
+        <source>The controller moves the chosen stick as you turn it, so it works in any game.</source>
+        <translation>O controle move o stick escolhido conforme você o gira, então funciona em qualquer jogo.</translation>
+    </message>
+    <message>
+        <source>While holding the button</source>
+        <translation>Enquanto segura o botão</translation>
+    </message>
+    <message>
+        <source>On/off with the button</source>
+        <translation>Liga/desliga com o botão</translation>
+    </message>
+    <message>
+        <source>Deadzone compensation</source>
+        <translation>Compensação de zona morta</translation>
+    </message>
+    <message>
+        <source>Deadzone compensation skips the game's stick deadzone, so small movements of the controller still register.</source>
+        <translation>A compensação pula a zona morta do stick no jogo, para que movimentos pequenos do controle ainda contem.</translation>
+    </message>
+    <message>
+        <source>8BitDo Ultimate 2 not found. Plug its 2.4 GHz receiver in (XInput mode) and turn the controller on.</source>
+        <translation>8BitDo Ultimate 2 não encontrado. Conecte o receptor 2.4 GHz (modo XInput) e ligue o controle.</translation>
+    </message>
+    <message>
+        <source>Editing profile</source>
+        <translation>Editando o perfil</translation>
+    </message>
+    <message>
+        <source>No custom profile yet</source>
+        <translation>Ainda não há perfil personalizado</translation>
+    </message>
+    <message>
+        <source>The controller is using its built-in profile, which can't be changed. Create a profile to set buttons, sticks, triggers, rumble, gyro and lights; the Profiles tab lets you switch back at any time.</source>
+        <translation>O controle está usando o perfil de fábrica, que não pode ser alterado. Crie um perfil para configurar botões, sticks, gatilhos, vibração, gyro e luzes; na aba Perfis dá para voltar quando quiser.</translation>
+    </message>
+    <message>
+        <source>Create profile 1 and use it</source>
+        <translation>Criar o perfil 1 e usá-lo</translation>
+    </message>
+    <message>
+        <source>Save to the controller</source>
+        <translation>Salvar no controle</translation>
+    </message>
+    <message>
+        <source>Profiles stored in the controller</source>
+        <translation>Perfis guardados no controle</translation>
+    </message>
+    <message>
+        <source>Slot %1</source>
+        <translation>Posição %1</translation>
+    </message>
+    <message>
+        <source>(empty)</source>
+        <translation>(vazio)</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Renomear</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Criar</translation>
+    </message>
+    <message>
+        <source>In use</source>
+        <translation>Em uso</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Usar</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Editar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
+        <source>Built-in profile in use</source>
+        <translation>Perfil de fábrica em uso</translation>
+    </message>
+    <message>
+        <source>Use the built-in profile</source>
+        <translation>Usar o perfil de fábrica</translation>
+    </message>
+    <message>
+        <source>The built-in profile is the controller's own setup and can't be edited. A new profile starts with every button as itself and the extra buttons (PR, PL, L4, R4) doing nothing.</source>
+        <translation>O perfil de fábrica é a configuração própria do controle e não pode ser editado. Um perfil novo começa com cada botão sendo ele mesmo e os botões extras (PR, PL, L4, R4) sem função.</translation>
+    </message>
+    <message>
+        <source>Turbo (single)</source>
+        <translation>Turbo (por toque)</translation>
+    </message>
+    <message>
+        <source>Turbo (auto)</source>
+        <translation>Turbo (automático)</translation>
+    </message>
+    <message>
+        <source>Screenshot</source>
+        <translation>Captura de tela</translation>
+    </message>
+    <message>
+        <source>D-pad up</source>
+        <translation>Direcional cima</translation>
+    </message>
+    <message>
+        <source>D-pad down</source>
+        <translation>Direcional baixo</translation>
+    </message>
+    <message>
+        <source>D-pad left</source>
+        <translation>Direcional esquerda</translation>
+    </message>
+    <message>
+        <source>D-pad right</source>
+        <translation>Direcional direita</translation>
+    </message>
+    <message>
+        <source>Left stick up</source>
+        <translation>Stick esquerdo cima</translation>
+    </message>
+    <message>
+        <source>Left stick down</source>
+        <translation>Stick esquerdo baixo</translation>
+    </message>
+    <message>
+        <source>Left stick left</source>
+        <translation>Stick esquerdo esquerda</translation>
+    </message>
+    <message>
+        <source>Left stick right</source>
+        <translation>Stick esquerdo direita</translation>
+    </message>
+    <message>
+        <source>Right stick up</source>
+        <translation>Stick direito cima</translation>
+    </message>
+    <message>
+        <source>Right stick down</source>
+        <translation>Stick direito baixo</translation>
+    </message>
+    <message>
+        <source>Right stick left</source>
+        <translation>Stick direito esquerda</translation>
+    </message>
+    <message>
+        <source>Right stick right</source>
+        <translation>Stick direito direita</translation>
+    </message>
+    <message>
+        <source>%1 sends</source>
+        <translation>%1 envia</translation>
+    </message>
+    <message>
+        <source>Several buttons at once</source>
+        <translation>Vários botões juntos</translation>
+    </message>
+    <message>
+        <source>Pick up to four; %1 presses them together.</source>
+        <translation>Escolha até quatro; o %1 aperta todos juntos.</translation>
+    </message>
+    <message>
+        <source>About the extra buttons</source>
+        <translation>Sobre os botões extras</translation>
+    </message>
+    <message>
+        <source>PR and PL are the back paddles, L4 and R4 the small buttons beside the bumpers. In XInput mode they have no input of their own: they only do something when mapped here.</source>
+        <translation>PR e PL são as pás traseiras; L4 e R4, os botões pequenos ao lado dos bumpers. No modo XInput eles não têm entrada própria: só fazem algo quando mapeados aqui.</translation>
+    </message>
+    <message>
+        <source>Inner deadzone</source>
+        <translation>Zona morta interna</translation>
+    </message>
+    <message>
+        <source>Outer range</source>
+        <translation>Alcance externo</translation>
+    </message>
+    <message>
+        <source>Left trigger (LT)</source>
+        <translation>Gatilho esquerdo (LT)</translation>
+    </message>
+    <message>
+        <source>Right trigger (RT)</source>
+        <translation>Gatilho direito (RT)</translation>
+    </message>
+    <message>
+        <source>Start (deadzone)</source>
+        <translation>Início (zona morta)</translation>
+    </message>
+    <message>
+        <source>End (full press)</source>
+        <translation>Fim (pressão total)</translation>
+    </message>
+    <message>
+        <source>Swaps</source>
+        <translation>Trocas</translation>
+    </message>
+    <message>
+        <source>Swap the sticks</source>
+        <translation>Trocar os sticks</translation>
+    </message>
+    <message>
+        <source>Swap the triggers</source>
+        <translation>Trocar os gatilhos</translation>
+    </message>
+    <message>
+        <source>Swap the left stick and the d-pad</source>
+        <translation>Trocar o stick esquerdo e o direcional</translation>
+    </message>
+    <message>
+        <source>Grip motors</source>
+        <translation>Motores das empunhaduras</translation>
+    </message>
+    <message>
+        <source>0 % turns that motor off.</source>
+        <translation>0 % desliga aquele motor.</translation>
+    </message>
+    <message>
+        <source>Trigger rumble</source>
+        <translation>Vibração nos gatilhos</translation>
+    </message>
+    <message>
+        <source>Rumble in the triggers</source>
+        <translation>Vibração nos gatilhos</translation>
+    </message>
+    <message>
+        <source>%1 from</source>
+        <translation>%1 a partir de</translation>
+    </message>
+    <message>
+        <source>%1 to</source>
+        <translation>%1 até</translation>
+    </message>
+    <message>
+        <source>Turns the game's rumble into rumble in the triggers, over this part of their travel.</source>
+        <translation>Transforma a vibração do jogo em vibração nos gatilhos, nesta parte do curso deles.</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Perfis</translation>
+    </message>
+    <message>
+        <source>Saved a backup of the controller settings to %1</source>
+        <translation>Backup das configurações do controle salvo em %1</translation>
+    </message>
+    <message>
+        <source>The controller did not keep the new profile</source>
+        <translation>O controle não guardou o perfil novo</translation>
+    </message>
+    <message>
+        <source>The controller kept the profile</source>
+        <translation>O controle manteve o perfil</translation>
+    </message>
+    <message>
+        <source>The controller kept another active profile</source>
+        <translation>O controle manteve outro perfil ativo</translation>
+    </message>
+    <message>
+        <source>The controller kept another name</source>
+        <translation>O controle manteve outro nome</translation>
+    </message>
+    <message>
+        <source>The controller kept different settings</source>
+        <translation>O controle manteve outras configurações</translation>
+    </message>
+    <message>
+        <source>The controller kept another light theme</source>
+        <translation>O controle manteve outro tema de luz</translation>
+    </message>
+    <message>
+        <source>Profile created</source>
+        <translation>Perfil criado</translation>
+    </message>
+    <message>
+        <source>Profile deleted</source>
+        <translation>Perfil apagado</translation>
+    </message>
+    <message>
+        <source>Profile activated</source>
+        <translation>Perfil ativado</translation>
+    </message>
+    <message>
+        <source>Profile renamed</source>
+        <translation>Perfil renomeado</translation>
+    </message>
+    <message>
+        <source>Profile saved</source>
+        <translation>Perfil salvo</translation>
+    </message>
+    <message>
+        <source>Light theme set</source>
+        <translation>Tema de luz definido</translation>
+    </message>
+    <message>
+        <source>Backup restored</source>
+        <translation>Backup restaurado</translation>
+    </message>
 </context>
 </TS>

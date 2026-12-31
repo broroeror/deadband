@@ -259,11 +259,14 @@ def find_nodes():
     return found
 
 
-def open_pad(**kw):
-    """An open, confirmed Tarantula Pro. Tries every matching dongle and only
-    ever sends device_info to one that turns out to be something else."""
+def open_pad(only=None, **kw):
+    """An open, confirmed Tarantula Pro. Tries every matching dongle (or just
+    `only`, when one of several is chosen) and only ever sends device_info to
+    one that turns out to be something else."""
     error = None
     for path in find_nodes():
+        if only is not None and path != only:
+            continue
         pad = None
         try:
             pad = Tarantula(path, **kw)
